@@ -92,24 +92,9 @@ body::after{
   background:linear-gradient(120deg,var(--mint),var(--cyan));
   box-shadow:0 8px 20px -10px var(--mint); pointer-events:none;
 }
-#questChip{
-  position:absolute;top:12px;left:50%;transform:translateX(-50%);
-  max-width:min(440px,72%);text-align:center;pointer-events:none;z-index:20;
-  background:var(--surface3);border:1px solid rgba(255,176,32,.55);border-radius:12px;
-  padding:8px 14px;font-size:12px;line-height:1.45;color:var(--text);
-  box-shadow:0 10px 26px -12px rgba(255,176,32,.5);
-  animation:questIn .3s ease;
-}
 @keyframes questIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
-#questChip b{color:var(--amber)}
-#questChip span{display:block;font-size:10.5px;color:var(--dim);margin-top:2px}
-#pauseChip{
-  position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:21;pointer-events:none;
-  background:var(--surface3);border:1px solid var(--line2);border-radius:999px;
-  padding:7px 16px;font-size:12px;font-weight:700;color:var(--cyan);
-  box-shadow:var(--shadow);animation:pausePulse 1.6s ease-in-out infinite;
-}
-@keyframes pausePulse{50%{opacity:.55}}
+
+
 #tooltip{
   position:absolute;z-index:30;pointer-events:none;font-size:11.5px;line-height:1.5;
   padding:8px 11px;border-radius:10px;max-width:240px;
@@ -261,7 +246,7 @@ body::after{
   .shopList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
   .shopItem{min-width:196px;flex-shrink:0}
   .shopItem:hover{transform:translateY(-3px)}
-  #questChip{max-width:64%}
+ 
 }
 @media (max-width:620px){
   #game{padding:6px;gap:6px;grid-template-rows:auto minmax(190px,1fr) auto auto}
@@ -274,9 +259,8 @@ body::after{
   #goals,#log{height:132px}
   #inspector{width:calc(100% - 32px)}
   #levelChip{font-size:10px;padding:5px 9px}
-  #questChip{top:42px;font-size:10.5px;max-width:78%;padding:6px 10px}
-  #questChip span{font-size:9.5px}
-  #pauseChip{top:42px;font-size:11px}
+
+  
   .modal{padding:24px 18px} .modal h1{font-size:21px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -311,3 +295,123 @@ body::after{
 }
 #eventChip b{color:var(--coral)}
 @media (max-width:620px){ #eventChip{top:70px;font-size:10.5px;max-width:80%} }
+/* ===== v1.8: блокировка портретной ориентации ===== */
+#rotateOverlay{display:none}
+@media (orientation:portrait) and (max-width:900px){
+  #rotateOverlay{
+    display:flex;position:fixed;inset:0;z-index:9999;
+    flex-direction:column;align-items:center;justify-content:center;
+    background:rgba(4,20,29,.97);color:var(--text);
+    font-size:18px;text-align:center;padding:30px;gap:16px;
+  }
+  #game{display:none!important}
+}
+@keyframes rotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
+#rotateOverlay .ro-icon{font-size:64px;animation:rotateHint 1.6s ease-in-out infinite}
+
+/* ===== v1.8: мигающая кнопка ▶ при старте ===== */
+.ctl.blink{animation:btnBlink 1.1s ease-in-out infinite}
+@keyframes btnBlink{
+  0%,100%{box-shadow:0 0 0 0 rgba(52,224,161,.0)}
+  50%{box-shadow:0 0 18px 4px rgba(52,224,161,.7);border-color:var(--mint)}
+}
+
+/* ===== v1.8: кнопки действия призрака в магазине ===== */
+.placeRow{display:flex;gap:6px;width:100%}
+.placeBtn{
+  flex:1;padding:10px 6px;border-radius:10px;border:none;cursor:pointer;
+  font-size:12px;font-weight:800;transition:.18s;
+}
+.placeBtn.go{
+  background:linear-gradient(135deg,var(--mint),var(--teal));color:#04222a;
+  box-shadow:0 8px 20px -10px var(--mint);
+}
+.placeBtn.go:hover{transform:translateY(-2px)}
+.placeBtn.go:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.placeBtn.rot{background:rgba(76,201,255,.22);color:var(--text);border:1px solid var(--line2)}
+.placeBtn.cancel{background:rgba(255,93,93,.18);color:var(--text);border:1px solid rgba(255,93,93,.4)}
+
+/* ===== v1.8: магазин-шторка ===== */
+#shopHandle{
+  display:none;align-items:center;justify-content:center;gap:8px;
+  padding:10px;font-size:13px;font-weight:700;cursor:pointer;
+  color:var(--text);background:var(--surface3);
+  border:1px solid var(--line2);border-radius:12px;margin-bottom:4px;
+}
+#shopHandle .sh-arrow{transition:transform .3s;font-size:11px}
+#shop.open #shopHandle .sh-arrow{transform:rotate(180deg)}
+@media (max-width:900px){
+  #shop{
+    position:fixed;left:0;right:0;bottom:0;z-index:45;
+    max-height:58vh;border-radius:18px 18px 0 0;
+    transform:translateY(calc(100% - 52px));
+    transition:transform .32s cubic-bezier(.2,.8,.3,1);
+    box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
+  }
+  #shop.open{transform:translateY(0)}
+  #shopHandle{display:flex}
+  #shop .tabs{display:none}
+  #shop.open .tabs{display:flex}
+}
+@media (min-width:901px){
+  #shop.collapsed .shopList,#shop.collapsed .tabs{display:none}
+  #shop.collapsed{max-width:56px;min-width:56px;padding:8px 4px}
+  #shop.collapsed #shopHandle{display:flex;writing-mode:vertical-rl;padding:12px 4px}
+}
+
+/* ===== v1.8: цели-кнопка ===== */
+#goalsBtn{
+  display:none;position:absolute;top:14px;right:16px;z-index:22;
+  padding:7px 14px;border-radius:999px;border:1px solid var(--line2);
+  background:var(--surface3);color:var(--text);font-size:12px;font-weight:700;
+  cursor:pointer;box-shadow:var(--shadow);
+}
+#goalsBtn .gb-dot{
+  display:inline-block;width:8px;height:8px;border-radius:50%;
+  background:var(--amber);margin-left:6px;vertical-align:middle;
+  animation:gbPulse 1.4s ease-in-out infinite;
+}
+@keyframes gbPulse{50%{opacity:.35}}
+@media (max-width:900px){
+  #bottomBar{grid-template-columns:1fr;height:0;gap:0}
+  #log{display:none}
+  #goals{
+    position:fixed;left:0;right:0;bottom:0;z-index:44;
+    max-height:42vh;transform:translateY(100%);
+    transition:transform .3s cubic-bezier(.2,.8,.3,1);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
+  }
+  #goals.open{transform:translateY(0)}
+  #goalsBtn{display:block}
+}
+/* v1.8.1: индикатор скорости на верхней панели */
+#speedLabel{
+  font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:.3px;
+  padding:6px 10px;border-radius:8px;background:rgba(76,201,255,.12);
+  border:1px solid var(--line);white-space:nowrap;
+}
+/* на десктопе чип паузы с поля убираем, на телефоне оставляем */
+
+@media (max-width:900px){ #speedLabel{display:none} }
+/* v1.8.2: обучающий чип в верхней панели */
+#questChip{
+  flex:1 1 220px;min-width:0;max-width:460px;
+  text-align:center;font-size:11.5px;line-height:1.4;
+  padding:6px 12px;border-radius:10px;
+  background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.5);
+  color:var(--text);pointer-events:none;
+}
+#questChip b{color:var(--amber)}
+#questChip span{display:block;font-size:10px;color:var(--dim);margin-top:1px}
+@media (max-width:900px){
+  #questChip{order:10;flex-basis:100%;max-width:none}
+}
+
+/* индикатор скорости = он же индикатор паузы */
+#speedLabel.paused{
+  color:#04222a;background:linear-gradient(145deg,var(--amber),#ff8c42);
+  border-color:transparent;font-weight:800;
+  animation:pausePulse 1.4s ease-in-out infinite;
+}
+@keyframes pausePulse{50%{opacity:.6}}

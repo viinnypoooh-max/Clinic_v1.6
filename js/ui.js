@@ -1,6 +1,7 @@
 // ============ UI ============
 let currentTab='rooms', shopSig='', inspectorRoomId=null;
 let questShownStep=-1, questCelebrate=false;
+let shopOpen=false, goalsOpen=false;
 
 function pulseMoney(){
   const el=document.getElementById('money');
@@ -12,13 +13,6 @@ function pulseMoney(){
 
 function updateStats(){
   document.getElementById('money').textContent = fmtMoney(state.money);
-  let salary=0;
-  for(const s of state.staff) salary += STAFF_TYPES[s.type].salary;
-  const salEl=document.getElementById('salary');
-  salEl.textContent = salary>0
-    ? `Зарплаты: −${salary.toLocaleString('ru-RU')}₽/день`
-    : 'Зарплаты: 0₽/день';
-  salEl.classList.toggle('danger', salary>0 && state.money < salary);
   document.getElementById('day').textContent = `День ${state.day}`;
   const h=Math.floor(state.time), m=Math.floor((state.time-h)*60);
   document.getElementById('time').textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
@@ -33,9 +27,16 @@ function updateStats(){
   const lvl=getCurrentLevel();
   document.getElementById('levelChip').textContent = `🏥 Уровень ${lvl.id} · ${lvl.name}`;
 
-  const overlayHidden=document.getElementById('overlay').classList.contains('hidden');
-  const paused = state.started && state.speed===0 && !state.dayEnded && !state.gameOver && overlayHidden;
-  document.getElementById('pauseChip').classList.toggle('hidden', !paused);
+  // строка зарплат (v1.3)
+  let salary=0;
+  for(const s of state.staff) salary += STAFF_TYPES[s.type].salary;
+  const salEl=document.getElementById('salary');
+  salEl.textContent = salary>0
+    ? `Зарплаты: −${salary.toLocaleString('ru-RU')}₽/день`
+    : 'Зарплаты: 0₽/день';
+  salEl.classList.toggle('danger', salary>0 && state.money < salary);
+
+
 }
 
 function updateGoalsUI(){
@@ -55,8 +56,8 @@ function updateGoalsUI(){
 }
 
 function switchTab(tab){
-  currentTab=tab; shopSig='';
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab===tab));
+  currentTab='rooms'; shopSig='';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.tab==='rooms'));
   updateShopUI(); Sfx.play('click');
 }
 
@@ -67,63 +68,44 @@ function activeQuest(){
 
 function updateShopUI(){
   const lvl=getCurrentLevel();
-  const nurses=state.staff.filter(s=>s.type==='nurse').length;
   const quest=activeQuest();
-  const sig=`${currentTab}|${state.selectedTool?state.selectedTool.type+'_'+state.selectedTool.ori:''}|${state.rooms.length}|${state.staff.length}|${Math.floor(state.money/50)}|${currentLevelIndex}|${nurses}|${state.tutorialStep}|${state.tutorialDone?1:0}|${state.started?1:0}`;
+  const sig=`${currentTab}|${state.selectedTool?state.selectedTool.type+'_'+state.selectedTool.ori:''}|${state.rooms.length}|${state.staff.length}|${Math.floor(state.money/50)}|${currentLevelIndex}|${state.tutorialStep}|${state.tutorialDone?1:0}|${state.started?1:0}|${shopOpen?1:0}`;
   if(sig===shopSig) return;
   shopSig=sig;
 
   const list=document.getElementById('shopList');
   const foot=document.getElementById('shopFoot');
 
-  if(currentTab==='rooms'){
-    list.innerHTML = Object.entries(ROOM_TYPES)
-      .filter(([k])=>lvl.rooms.includes(k))
-      .map(([key,def])=>{
-        const sel = state.selectedTool && state.selectedTool.type===key;
-        const can = state.money>=def.price;
-        const count = roomsOfType(key).length;
-        const isQ = quest && quest.tab==='rooms' && quest.shop===key;
-        return `<div class="shopItem ${sel?'selected':''} ${can?'':'disabled'} ${isQ?'quest':''}" onclick="selectRoom('${key}')">
-          <div class="shopIcon" style="background:${def.hue}33">${def.icon}</div>
-          <div class="shopInfo">
-            <div class="shopName">${def.name} ${count?`<span class="shopTag">×${count}</span>`:''}</div>
-            <div class="shopDesc">${def.desc}</div>
-            <div class="shopPrice ${can?'':'no'}">${def.price}₽</div>
-          </div>
-        </div>`;
-      }).join('');
-  }else{
-    list.innerHTML = Object.entries(STAFF_TYPES)
-      .filter(([k])=>lvl.staff.includes(k))
-      .map(([key,def])=>{
-        const cost=def.salary*HIRE_MULT;
-        let free=0, hint='';
-        if(key==='nurse'){ free = state.rooms.filter(r=>RL(r).kind==='office'&&staffInRoom(r)&&!nurseInRoom(r)).length; hint='Ускоряет лечение ×1.5'; }
-        else { free = freeRoomForStaff(key)?1:0; hint = free?'Есть свободный кабинет':'Нужен свободный кабинет'; }
-        const can = state.money>=cost && free>0;
-        const isQ = quest && quest.tab==='staff' && quest.shop===key;
-        return `<div class="shopItem ${can?'':'disabled'} ${isQ?'quest':''}" onclick="hireStaff('${key}')">
-          <div class="shopIcon" style="background:${def.hue}33">${def.icon}</div>
-          <div class="shopInfo">
-            <div class="shopName">${def.name}</div>
-            <div class="shopDesc">${def.salary}₽/день · ${hint}</div>
-            <div class="shopPrice ${state.money>=cost?'':'no'}">Найм: ${cost}₽</div>
-          </div>
-        </div>`;
-      }).join('');
-  }
+  // только вкладка «Комнаты» — персонал нанимается из инспектора кабинета
+  list.innerHTML = Object.entries(ROOM_TYPES)
+    .filter(([k])=>lvl.rooms.includes(k))
+    .map(([key,def])=>{
+      const sel = state.selectedTool && state.selectedTool.type===key;
+      const can = state.money>=def.price;
+      const count = roomsOfType(key).length;
+      const isQ = quest && quest.tab==='rooms' && quest.shop===key;
+      return `<div class="shopItem ${sel?'selected':''} ${can?'':'disabled'} ${isQ?'quest':''}" onclick="selectRoom('${key}')">
+        <div class="shopIcon" style="background:${def.hue}33">${def.icon}</div>
+        <div class="shopInfo">
+          <div class="shopName">${def.name} ${count?`<span class="shopTag">×${count}</span>`:''}</div>
+          <div class="shopDesc">${def.desc}</div>
+          <div class="shopPrice ${can?'':'no'}">${def.price}₽</div>
+        </div>
+      </div>`;
+    }).join('');
 
   document.querySelectorAll('.tab').forEach(t=>{
-    t.classList.toggle('quest', !!(quest && quest.tab===t.dataset.tab));
+    t.classList.toggle('quest', !!(quest && quest.tab==='rooms' && t.dataset.tab==='rooms'));
   });
 
   if(state.selectedTool){
     const ori=state.selectedTool.ori||0;
     const isWait = ROOM_TYPES[state.selectedTool.type].kind==='waiting';
-    foot.innerHTML = `<div class="footRow">
-      <button class="footBtn rot" onclick="rotateTool()">⟲ ${isWait?'Поворот':'Дверь'}: ${ORIENT[ori].label} · R</button>
-      <button class="footBtn" onclick="cancelTool()">✕ Отмена</button>
+    const canPlace = mouseTile && placementValid(state.selectedTool.type,ori,mouseTile.x,mouseTile.y).ok;
+    foot.innerHTML = `<div class="placeRow">
+      <button class="placeBtn go" onclick="confirmPlace()" ${canPlace?'':'disabled'}>✅ Установить (Enter)</button>
+      <button class="placeBtn rot" onclick="rotateTool()">⟲ ${isWait?'Поворот':'Дверь'}: ${ORIENT[ori].label}</button>
+      <button class="placeBtn cancel" onclick="cancelTool()">✕</button>
     </div>`;
   }else{
     foot.textContent = hintText();
@@ -136,12 +118,12 @@ function hintText(){
   if(q) return `📘 ${q.text}`;
   const rec=roomsOfType('reception');
   const nq=state.patients.filter(p=>p.state==='queue').length;
+  if(state.bumpAcc>4) return '⚠ Узкий проход: пациенты толкаются — расширьте до 2 клеток';
   if(!rec.length) return 'Постройте ресепшн — вкладка «Комнаты»';
-  if(!rec.some(r=>staffInRoom(r))) return 'Наймите администратора — вкладка «Персонал»';
-  if(!state.rooms.some(r=>RL(r).kind==='office'&&staffInRoom(r))) return 'Постройте кабинет и наймите врача';
+  if(!rec.some(r=>staffInRoom(r))) return 'Кликните по ресепшену → нанять администратора';
+  if(!state.rooms.some(r=>RL(r).kind==='office'&&staffInRoom(r))) return 'Кликните по кабинету → нанять врача';
   const closedNeeded = state.patients.some(p=>p.state==='queue' && roomsOfType(p.chain[p.step]).length && roomsOfType(p.chain[p.step]).every(r=>r.open===false));
   if(closedNeeded) return 'Кабинеты закрыты — откройте приём через клик по кабинету';
-  if(state.bumpAcc>4) return '⚠ Узкий проход: пациенты толкаются — расширьте до 2 клеток';
   if(nq>=3 && !roomsOfType('waiting').length) return 'Очередь растёт — поставьте скамейки 🪑';
   if(nq>=4) return 'Много ожидающих: добавьте кабинет или медсестру';
   if(state.levelCompleted) return 'Уровень пройден! Свободный режим';
@@ -226,6 +208,24 @@ function rotateTool(){
 }
 function cancelTool(){
   state.selectedTool=null; shopSig=''; updateShopUI(); Sfx.play('click');
+}
+function confirmPlace(){
+  if(!state.selectedTool || !mouseTile) return;
+  placeRoom(mouseTile.x, mouseTile.y, state.selectedTool.type, state.selectedTool.ori||0);
+  state.selectedTool = null;
+  shopSig=''; updateShopUI();
+}
+
+function toggleShop(){
+  shopOpen=!shopOpen;
+  const el=document.getElementById('shop');
+  el.classList.toggle('open', shopOpen);
+  el.classList.toggle('collapsed', !shopOpen && window.innerWidth>900);
+}
+
+function toggleGoals(){
+  goalsOpen=!goalsOpen;
+  document.getElementById('goals').classList.toggle('open', goalsOpen);
 }
 
 function addLog(text,type){
@@ -319,6 +319,124 @@ function updateInspector(){
   document.getElementById('inspBody').innerHTML = html;
 }
 
+// ============ КАРТОЧКА ПАЦИЕНТА ============
+let patientCardId=null;
+
+function pickPatient(px,py){
+  let best=null, bd=20;
+  for(const p of state.patients){
+    const d=Math.hypot(p.x-px, (p.y-8)-py);
+    if(d<bd){ bd=d; best=p; }
+  }
+  return best?best.id:null;
+}
+
+function openPatientCard(id){
+  patientCardId=id;
+  closeInspector();
+  document.getElementById('patientCard').classList.remove('hidden');
+  updatePatientCard(); Sfx.play('click');
+}
+function closePatientCard(){
+  patientCardId=null;
+  const el=document.getElementById('patientCard');
+  if(el) el.classList.add('hidden');
+}
+
+function temperWord(t){
+  return t<0.95?'терпеливый':t<1.15?'спокойный':'вспыльчивый';
+}
+
+function patientEtaPayment(p){
+  const d=DISEASES[p.disease];
+  let v=d.pay*(0.45+p.complexity*0.55)*(1+0.08*(p.chain.length-1));
+  if(p.mystery) v*=1.5;
+  if(p.vip) v*=3;
+  return Math.round(v/10)*10;
+}
+
+function patientReason(p){
+  const type=p.chain[p.step];
+  const def=type?ROOM_TYPES[type]:null;
+  switch(p.state){
+    case 'seek':  return `подбирает кабинет: ${def?def.name:'—'}`;
+    case 'walk':  return `идёт в кабинет: ${def?def.name:'—'}`;
+    case 'treat': {
+      const left=Math.max(0,(1-p.progress)*p.total);
+      return `лечится: ${Math.floor(p.progress*100)}% · ещё ~${left.toFixed(0)} с`;
+    }
+    case 'queue': {
+      if(!def) return 'ждёт';
+      const rooms=roomsOfType(type);
+      if(!rooms.length) return `ждёт: кабинет «${def.name}» не построен`;
+      if(!rooms.some(r=>staffInRoom(r))) return `ждёт: в «${def.name}» нет врача`;
+      if(rooms.every(r=>r.open===false)) return `ждёт: приём в «${def.name}» закрыт`;
+      const ahead = state.patients.filter(q=>q!==p &&
+        (q.state==='queue'||q.state==='walk') &&
+        q.chain[q.step]===type && q.id<p.id).length;
+      return p.seated
+        ? `сидит на скамейке, ждёт «${def.name}» · перед ним: ${ahead}`
+        : `стоит в очереди к «${def.name}» · он ${ahead+1}-й`;
+    }
+    case 'exit':
+      return p.served?'уходит довольным, оплатит на выходе':'уходит раздражённым, без оплаты';
+  }
+  return '';
+}
+
+function updatePatientCard(){
+  if(patientCardId===null) return;
+  const p=patientById(patientCardId);
+  if(!p){ closePatientCard(); return; }
+  const d=DISEASES[p.disease];
+  const hidden=p.mystery&&!p.revealed;
+  const irr=Math.floor(p.irritation);
+  const irrCol = irr>65?'var(--coral)':irr>35?'var(--amber)':'var(--mint)';
+
+  const route=p.chain.slice(1).map((t,i)=>{
+    const idx=i+1;
+    const nm = (!p.revealed && idx>p.primaryIndex) ? '???' : ROOM_TYPES[t].name;
+    if(idx<p.step)  return `<span style="opacity:.45;text-decoration:line-through">${nm}</span>`;
+    if(idx===p.step) return `<b style="color:var(--cyan)">${nm}</b>`;
+    return nm;
+  }).join(' → ');
+
+  document.getElementById('pcTitle').textContent = `${hidden?'❓':d.icon} ${p.name}`;
+  document.getElementById('pcBody').innerHTML = `
+    <div class="insp-row"><span>Диагноз</span><b>${hidden?'не установлен':d.name}</b></div>
+    <div class="insp-row"><span>Сложность</span><b>${tierOf(p.complexity).name} · ×${p.complexity.toFixed(1)}</b></div>
+    <div class="insp-row"><span>Темперамент</span><b>${temperWord(p.temper)}</b></div>
+    <div class="insp-row"><span>Раздражение</span><b style="color:${irrCol}">${irr}%</b></div>
+    <div class="goal-bar" style="margin:2px 0 6px"><i style="width:${irr}%;background:${irrCol}"></i></div>
+    <div class="insp-row"><span>Оплата на выходе</span><b>≈${patientEtaPayment(p)}₽</b></div>
+    <div class="insp-note">Маршрут: ${route}</div>
+    <div class="insp-note" style="color:var(--text)">${patientReason(p)}</div>
+  `;
+}
+
+// ============ ЧИП СОБЫТИЙ ============
+function updateEventChip(){
+  const chip=document.getElementById('eventChip');
+  if(!chip) return;
+  if(!state.started || state.dayEnded || state.gameOver){ chip.classList.add('hidden'); return; }
+  const ev=state.dayEvent;
+  if(state.rushUntil>state.time){
+    chip.innerHTML='🌊 <b>НАПЛЫВ</b>: волна пациентов идёт!';
+    chip.classList.remove('hidden'); return;
+  }
+  if(ev && ev.announced && !ev.fired){
+    const def=EVENT_DEFS[ev.type];
+    const hh=Math.floor(ev.at), mm=Math.floor((ev.at-hh)*60);
+    chip.innerHTML=`${def.icon} <b>${def.name}</b> в ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} — приготовьтесь`;
+    chip.classList.remove('hidden'); return;
+  }
+  if(ev && ev.fired && ev.type==='break' && state.rooms.some(r=>r.broken)){
+    chip.innerHTML='⚠ Поломка: кабинет лечит ×0.5 — ремонт в инспекторе';
+    chip.classList.remove('hidden'); return;
+  }
+  chip.classList.add('hidden');
+}
+
 // ============ МОДАЛКИ ============
 const overlayEl = ()=>document.getElementById('overlay');
 const modalEl = ()=>document.getElementById('modalContent');
@@ -338,13 +456,20 @@ function showLevelIntro(){
     <button class="btn" onclick="beginLevel()">Начать уровень →</button>
   `;
 }
+
 function beginLevel(){
   overlayEl().classList.add('hidden');
   state.started=true; state.dayEnded=false;
-  setSpeed(1); resizeCanvas(); updateUI(true);
-  addLog(`Уровень ${getCurrentLevel().id}: ${getCurrentLevel().name} — старт!`,'info');
+  setSpeed(0);
+  const playBtn=document.getElementById('sp1');
+  if(playBtn) playBtn.classList.add('blink');
+  const lbl=document.getElementById('speedLabel');
+  if(lbl) lbl.textContent='⏸ Пауза';
+  resizeCanvas(); updateUI(true);
+  addLog(`Уровень ${getCurrentLevel().id}: ${getCurrentLevel().name} — нажмите ▶ чтобы начать день.`,'info');
   Sfx.play('click');
 }
+
 function startNewGame(){ applyLevel(0); updateUI(true); showLevelIntro(); }
 function loadAndStart(){
   if(loadGame()){
@@ -495,119 +620,3 @@ function updateTooltip(mx,my,clientX,clientY){
   tip.style.top=Math.max(6,ly)+'px';
 }
 function hideTooltip(){ document.getElementById('tooltip').classList.add('hidden'); }
-// ============ КАРТОЧКА ПАЦИЕНТА (v1.4) ============
-let patientCardId=null;
-
-function pickPatient(px,py){
-  let best=null, bd=20;
-  for(const p of state.patients){
-    const d=Math.hypot(p.x-px, (p.y-8)-py);
-    if(d<bd){ bd=d; best=p; }
-  }
-  return best?best.id:null;
-}
-
-function openPatientCard(id){
-  patientCardId=id;
-  closeInspector();
-  document.getElementById('patientCard').classList.remove('hidden');
-  updatePatientCard(); Sfx.play('click');
-}
-function closePatientCard(){
-  patientCardId=null;
-  const el=document.getElementById('patientCard');
-  if(el) el.classList.add('hidden');
-}
-
-function temperWord(t){
-  return t<0.95?'терпеливый':t<1.15?'спокойный':'вспыльчивый';
-}
-
-function patientEtaPayment(p){
-  const d=DISEASES[p.disease];
-  let v=d.pay*(0.45+p.complexity*0.55)*(1+0.08*(p.chain.length-1));
-  if(p.mystery) v*=1.5;
-  return Math.round(v/10)*10;
-}
-
-// Главное: строка причины «почему он сидит / злится»
-function patientReason(p){
-  const type=p.chain[p.step];
-  const def=type?ROOM_TYPES[type]:null;
-  switch(p.state){
-    case 'seek':  return `подбирает кабинет: ${def?def.name:'—'}`;
-    case 'walk':  return `идёт в кабинет: ${def?def.name:'—'}`;
-    case 'treat': {
-      const left=Math.max(0,(1-p.progress)*p.total);
-      return `лечится: ${Math.floor(p.progress*100)}% · ещё ~${left.toFixed(0)} с`;
-    }
-    case 'queue': {
-      if(!def) return 'ждёт';
-      const rooms=roomsOfType(type);
-      if(!rooms.length) return `ждёт: кабинет «${def.name}» не построен`;
-      if(!rooms.some(r=>staffInRoom(r))) return `ждёт: в «${def.name}» нет врача`;
-      if(rooms.every(r=>r.open===false)) return `ждёт: приём в «${def.name}» закрыт`;
-      const ahead = state.patients.filter(q=>q!==p &&
-        (q.state==='queue'||q.state==='walk') &&
-        q.chain[q.step]===type && q.id<p.id).length;
-      return p.seated
-        ? `сидит на скамейке, ждёт «${def.name}» · перед ним: ${ahead}`
-        : `стоит в очереди к «${def.name}» · он ${ahead+1}-й`;
-    }
-    case 'exit':
-      return p.served?'уходит довольным, оплатит на выходе':'уходит раздражённым, без оплаты';
-  }
-  return '';
-}
-
-function updatePatientCard(){
-  if(patientCardId===null) return;
-  const p=patientById(patientCardId);
-  if(!p){ closePatientCard(); return; }
-  const d=DISEASES[p.disease];
-  const hidden=p.mystery&&!p.revealed;
-  const irr=Math.floor(p.irritation);
-  const irrCol = irr>65?'var(--coral)':irr>35?'var(--amber)':'var(--mint)';
-
-  const route=p.chain.slice(1).map((t,i)=>{
-    const idx=i+1;
-    const nm = (!p.revealed && idx>p.primaryIndex) ? '???' : ROOM_TYPES[t].name;
-    if(idx<p.step)  return `<span style="opacity:.45;text-decoration:line-through">${nm}</span>`;
-    if(idx===p.step) return `<b style="color:var(--cyan)">${nm}</b>`;
-    return nm;
-  }).join(' → ');
-
-  document.getElementById('pcTitle').textContent = `${hidden?'❓':d.icon} ${p.name}`;
-  document.getElementById('pcBody').innerHTML = `
-    <div class="insp-row"><span>Диагноз</span><b>${hidden?'не установлен':d.name}</b></div>
-    <div class="insp-row"><span>Сложность</span><b>${tierOf(p.complexity).name} · ×${p.complexity.toFixed(1)}</b></div>
-    <div class="insp-row"><span>Темперамент</span><b>${temperWord(p.temper)}</b></div>
-    <div class="insp-row"><span>Раздражение</span><b style="color:${irrCol}">${irr}%</b></div>
-    <div class="goal-bar" style="margin:2px 0 6px"><i style="width:${irr}%;background:${irrCol}"></i></div>
-    <div class="insp-row"><span>Оплата на выходе</span><b>≈${patientEtaPayment(p)}₽</b></div>
-    <div class="insp-note">Маршрут: ${route}</div>
-    <div class="insp-note" style="color:var(--text)">${patientReason(p)}</div>
-  `;
-}
-// ============ ЧИП СОБЫТИЙ (v1.5) ============
-function updateEventChip(){
-  const chip=document.getElementById('eventChip');
-  if(!chip) return;
-  if(!state.started || state.dayEnded || state.gameOver){ chip.classList.add('hidden'); return; }
-  const ev=state.dayEvent;
-  if(state.rushUntil>state.time){
-    chip.innerHTML='🌊 <b>НАПЛЫВ</b>: волна пациентов идёт!';
-    chip.classList.remove('hidden'); return;
-  }
-  if(ev && ev.announced && !ev.fired){
-    const def=EVENT_DEFS[ev.type];
-    const hh=Math.floor(ev.at), mm=Math.floor((ev.at-hh)*60);
-    chip.innerHTML=`${def.icon} <b>${def.name}</b> в ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')} — приготовьтесь`;
-    chip.classList.remove('hidden'); return;
-  }
-  if(ev && ev.fired && ev.type==='break' && state.rooms.some(r=>r.broken)){
-    chip.innerHTML='⚠ Поломка: кабинет лечит ×0.5 — ремонт в инспекторе';
-    chip.classList.remove('hidden'); return;
-  }
-  chip.classList.add('hidden');
-}

@@ -4,9 +4,16 @@ let lastTime=0, spawnAcc=0, uiAcc=0, goalAcc=0, inspAcc=0;
 function setSpeed(s){
   if(state.dayEnded || state.gameOver) return;
   state.speed=s;
+  const pb=document.getElementById('sp1');
+  if(pb) pb.classList.remove('blink');
   for(let i=0;i<=3;i++){
     const b=document.getElementById('sp'+i);
     if(b) b.classList.toggle('active', i===s);
+  }
+  const lbl=document.getElementById('speedLabel');
+  if(lbl){
+    lbl.textContent = s===0?'⏸ Пауза · Space':'▶ x'+s;
+    lbl.classList.toggle('paused', s===0);
   }
   Sfx.play('click');
 }

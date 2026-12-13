@@ -464,6 +464,17 @@ function drawRoomBadges(r){
     ctx.fillStyle=ok?PAL.mint:PAL.coral;
     ctx.beginPath(); ctx.arc(px+w-10,by,4.4,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='#fff'; ctx.lineWidth=1.4; ctx.stroke();
+    if(!ok && r.open!==false){
+      const pulse=0.5+0.5*Math.sin(time*4);
+      ctx.strokeStyle=`rgba(255,176,32,${0.35+0.45*pulse})`;
+      ctx.lineWidth=3; ctx.setLineDash([6,4]);
+      ctx.strokeRect(px+2,py+2,w-4,h-4);
+      ctx.setLineDash([]);
+      ctx.globalAlpha=0.55+0.45*pulse;
+      ctx.font='17px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText('👨‍⚕️?',px+w/2,py+h/2);
+      ctx.globalAlpha=1;
+    }
   }
   if(nurseInRoom(r)){
     ctx.fillStyle=STAFF_TYPES.nurse.hue;
@@ -485,6 +496,13 @@ function drawRoomBadges(r){
 }
 
 // ============ ПРЕВЬЮ ПОСТРОЙКИ ============
+function hexToRgb(hex){
+  const m=hex.replace('#','');
+  const f=m.length===3?m.split('').map(c=>c+c).join(''):m;
+  const n=parseInt(f,16);
+  return `${(n>>16)&255},${(n>>8)&255},${n&255}`;
+}
+
 function drawPreview(){
   if(!state.selectedTool || state.selectedTool.kind!=='room' || !mouseTile) return;
   const {x,y}=mouseTile;
@@ -495,7 +513,8 @@ function drawPreview(){
   const px=x*TILE, py=y*TILE, w=L.dims.w*TILE, h=L.dims.h*TILE;
   const col=v.ok?def.hue:PAL.coral;
   ctx.save();
-  ctx.fillStyle=v.ok?def.hue+'44':'rgba(255,93,93,.30)';
+  const ghostPulse = 0.5+0.5*Math.sin(performance.now()/400);
+  ctx.fillStyle = v.ok ? `rgba(${hexToRgb(def.hue)},${0.35+0.2*ghostPulse})` : 'rgba(255,93,93,.35)';
   ctx.fillRect(px,py,w,h);
 
   if(!L.open){

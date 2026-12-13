@@ -49,15 +49,17 @@ canvas.addEventListener('mousemove', e=>{
 });
 canvas.addEventListener('mouseleave', ()=>{ mouseTile=null; hideTooltip(); });
 
+const canHover = window.matchMedia('(hover: hover)').matches;
+
 canvas.addEventListener('click', e=>{
   Sfx.unlock();
   if(!state.started || state.dayEnded || state.gameOver) return;
   const t=toTile(e);
   if(!inB(t.gx,t.gy)) return;
   if(state.selectedTool && state.selectedTool.kind==='room'){
-    placeRoom(t.gx,t.gy,state.selectedTool.type,state.selectedTool.ori||0);
-    if(state.selectedTool && state.money < ROOM_TYPES[state.selectedTool.type].price) state.selectedTool=null;
-    shopSig=''; updateShopUI();
+    mouseTile={x:t.gx,y:t.gy};
+    if(canHover){ confirmPlace(); }
+    else { shopSig=''; updateShopUI(); }
     return;
   }
   const pid = pickPatient(t.px, t.py);
@@ -83,6 +85,7 @@ document.addEventListener('keydown', e=>{
   if(e.key==='2') setSpeed(2);
   if(e.key==='3') setSpeed(3);
   if(e.key==='m'||e.key==='M'||e.key==='ь') toggleSound();
+  if(e.code==='Enter' && state.selectedTool){ confirmPlace(); }
 });
 document.addEventListener('pointerdown', ()=>Sfx.unlock(), {once:true});
 
