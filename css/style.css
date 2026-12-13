@@ -415,3 +415,6 @@ body::after{
   animation:pausePulse 1.4s ease-in-out infinite;
 }
 @keyframes pausePulse{50%{opacity:.6}}
+/* v1.8.3: fullscreen-режим */
+:fullscreen #topBar, :-webkit-full-screen #topBar{border-radius:0}
+:fullscreen #canvasWrap, :-webkit-full-screen #canvasWrap{border-radius:0}

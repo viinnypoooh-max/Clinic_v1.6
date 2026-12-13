@@ -73,18 +73,19 @@ const EQUIP = [
 ];
 
 // ============ БОЛЕЗНИ ============
+
 const DISEASES = {
-  cold:    { name:'Простуда',      icon:'🤧', primary:'therapy', extras:['lab','ent'],     base:5,  pay:300 },
-  tooth:   { name:'Зубная боль',   icon:'😣', primary:'dental',  extras:['xray'],          base:7,  pay:520 },
-  fracture:{ name:'Перелом',       icon:'🩹', primary:'xray',    extras:['surgery','lab'], base:8,  pay:720 },
-  analysis:{ name:'Нужен анализ',  icon:'🤒', primary:'lab',     extras:['therapy'],       base:4,  pay:380 },
-  allergy: { name:'Аллергия',      icon:'🌿', primary:'therapy', extras:['lab','ent'],     base:5,  pay:420 },
-  stomach: { name:'Гастрит',       icon:'🤢', primary:'therapy', extras:['lab'],           base:6,  pay:480 },
-  vision:  { name:'Падает зрение', icon:'👓', primary:'eye',     extras:['neuro'],         base:6,  pay:560 },
-  entdis:  { name:'Болит ухо',     icon:'👂', primary:'ent',     extras:['lab'],           base:6,  pay:540 },
-  heart:   { name:'Аритмия',       icon:'❤️', primary:'cardio',  extras:['lab','neuro'],   base:9,  pay:900 },
-  nerve:   { name:'Мигрень',       icon:'🧠', primary:'neuro',   extras:['xray','cardio'], base:9,  pay:860 },
-  back:    { name:'Боль в спине',  icon:'🦴', primary:'neuro',   extras:['xray','surgery'],base:8,  pay:760 },
+  cold:      { name:'Простуда',      icon:'🤧', primary:'therapy', extras:['lab','ent'],     base:5,  pay:300 },
+  toothache: { name:'Зубная боль',   icon:'😣', primary:'dental',  extras:['xray'],          base:7,  pay:520 },
+  fracture:  { name:'Перелом',       icon:'🩹', primary:'xray',    extras:['surgery','lab'], base:8,  pay:720 },
+  analysis:  { name:'Нужен анализ',  icon:'🤒', primary:'lab',     extras:['therapy'],       base:4,  pay:380 },
+  allergy:   { name:'Аллергия',      icon:'🌿', primary:'therapy', extras:['lab','ent'],     base:5,  pay:420 },
+  gastritis: { name:'Гастрит',       icon:'🤢', primary:'therapy', extras:['lab'],           base:6,  pay:480 },
+  vision:    { name:'Падает зрение', icon:'👓', primary:'eye',     extras:['neuro'],         base:6,  pay:560 },
+  ear:       { name:'Болит ухо',     icon:'👂', primary:'ent',     extras:['lab'],           base:6,  pay:540 },
+  arrhythmia:{ name:'Аритмия',       icon:'❤️', primary:'cardio',  extras:['lab','neuro'],   base:9,  pay:900 },
+  migraine:  { name:'Мигрень',       icon:'🧠', primary:'neuro',   extras:['xray','cardio'], base:9,  pay:860 },
+  backpain:  { name:'Боль в спине',  icon:'🦴', primary:'neuro',   extras:['xray','surgery'],base:8,  pay:760 },
   trauma:  { name:'Травма',        icon:'🩸', primary:'surgery', extras:['xray','lab'],    base:10, pay:1050 }
 };
 

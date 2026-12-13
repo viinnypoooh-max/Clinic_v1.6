@@ -620,3 +620,20 @@ function updateTooltip(mx,my,clientX,clientY){
   tip.style.top=Math.max(6,ly)+'px';
 }
 function hideTooltip(){ document.getElementById('tooltip').classList.add('hidden'); }
+// ============ FULLSCREEN (v1.8.3) ============
+function toggleFullscreen(){
+  const el=document.documentElement;
+  const req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
+  const exit=document.exitFullscreen||document.webkitExitFullscreen||document.msExitFullscreen;
+  if(!document.fullscreenElement && !document.webkitFullscreenElement){
+    if(req) req.call(el);
+  }else{
+    if(exit) exit.call(document);
+  }
+}
+document.addEventListener('fullscreenchange', updateFsBtn);
+document.addEventListener('webkitfullscreenchange', updateFsBtn);
+function updateFsBtn(){
+  const btn=document.getElementById('fsBtn');
+  if(btn) btn.textContent = (document.fullscreenElement||document.webkitFullscreenElement) ? '🗗' : '⛶';
+}

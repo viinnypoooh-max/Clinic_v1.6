@@ -8,6 +8,11 @@
 </head>
 <body>
 
+<div id="rotateOverlay">
+  <div class="ro-icon">📱</div>
+  <p>Поверните телефон горизонтально,<br>чтобы начать приём пациентов</p>
+</div>
+
 <div id="game">
 
   <div id="topBar" class="panel">
@@ -61,7 +66,7 @@
         <div class="stat-label">Кабинетов</div>
       </div>
     </div>
-
+    <div id="questChip" class="hidden"></div>
     <div class="controls">
       <div class="speedgroup">
         <button class="ctl" id="sp0" onclick="setSpeed(0)" title="Пауза (Space)">⏸</button>
@@ -69,6 +74,8 @@
         <button class="ctl" id="sp2" onclick="setSpeed(2)" title="Ускорение (2)">⏩</button>
         <button class="ctl" id="sp3" onclick="setSpeed(3)" title="Максимум (3)">⏭</button>
       </div>
+      <span id="speedLabel">⏸ Пауза</span>
+      <button class="ctl" id="fsBtn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
       <button class="ctl" id="soundBtn" onclick="toggleSound()" title="Звук (M)">🔊</button>
       <button class="ctl danger" onclick="showRestartModal()" title="Заново">⟳</button>
     </div>
@@ -77,9 +84,8 @@
   <div id="canvasWrap" class="panel">
     <canvas id="canvas"></canvas>
     <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
-    <div id="questChip" class="hidden"></div>
+    <div id="goalsBtn" onclick="toggleGoals()">🎯 Цели<span class="gb-dot"></span></div>
     <div id="eventChip" class="hidden"></div>
-    <div id="pauseChip" class="hidden">⏸ Пауза · Space — продолжить</div>
     <div id="tooltip" class="hidden"></div>
 
     <div id="inspector" class="hidden">
@@ -104,7 +110,10 @@
   <div id="shop" class="panel">
     <div class="tabs">
       <div class="tab active" data-tab="rooms" onclick="switchTab('rooms')">🏠 Комнаты</div>
-      <div class="tab" data-tab="staff" onclick="switchTab('staff')">👨‍⚕️ Персонал</div>
+      
+    </div>
+    <div id="shopHandle" onclick="toggleShop()">
+      <span class="sh-arrow">▲</span> 🏗 Магазин
     </div>
     <div class="shopList" id="shopList"></div>
     <div id="shopFoot"></div>
