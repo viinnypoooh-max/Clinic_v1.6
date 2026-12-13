@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Клиника: Путь к успеху</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div id="game">
+
+  <div id="topBar" class="panel">
+    <div class="stat">
+      <div class="stat-icon i-money">💰</div>
+      <div class="stat-body">
+        <div class="stat-value money" id="money">5 000₽</div>
+        <div class="stat-label">Баланс</div>
+        <div class="stat-label" id="salary">Зарплаты: 0₽/день</div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon i-day"><span id="dayIcon">🌅</span></div>
+      <div class="stat-body">
+        <div class="stat-value day" id="day">День 1</div>
+        <div class="stat-label"><span id="time">08:00</span></div>
+        <div class="microbar"><i id="dayBar" style="width:0%"></i></div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon i-rep">⭐</div>
+      <div class="stat-body">
+        <div class="stat-value rep" id="rep">50%</div>
+        <div class="stat-label">Репутация</div>
+        <div class="microbar rep"><i id="repBar" style="width:50%"></i></div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon i-served">👥</div>
+      <div class="stat-body">
+        <div class="stat-value" id="served">0</div>
+        <div class="stat-label">Вылечено</div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon i-queue">⏳</div>
+      <div class="stat-body">
+        <div class="stat-value" id="queue">0</div>
+        <div class="stat-label">В очереди</div>
+      </div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-icon i-rooms">🏥</div>
+      <div class="stat-body">
+        <div class="stat-value" id="rooms">0</div>
+        <div class="stat-label">Кабинетов</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="speedgroup">
+        <button class="ctl" id="sp0" onclick="setSpeed(0)" title="Пауза (Space)">⏸</button>
+        <button class="ctl active" id="sp1" onclick="setSpeed(1)" title="Обычная скорость (1)">▶</button>
+        <button class="ctl" id="sp2" onclick="setSpeed(2)" title="Ускорение (2)">⏩</button>
+        <button class="ctl" id="sp3" onclick="setSpeed(3)" title="Максимум (3)">⏭</button>
+      </div>
+      <button class="ctl" id="soundBtn" onclick="toggleSound()" title="Звук (M)">🔊</button>
+      <button class="ctl danger" onclick="showRestartModal()" title="Заново">⟳</button>
+    </div>
+  </div>
+
+  <div id="canvasWrap" class="panel">
+    <canvas id="canvas"></canvas>
+    <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
+    <div id="questChip" class="hidden"></div>
+    <div id="eventChip" class="hidden"></div>
+    <div id="pauseChip" class="hidden">⏸ Пауза · Space — продолжить</div>
+    <div id="tooltip" class="hidden"></div>
+
+    <div id="inspector" class="hidden">
+      <div class="insp-head">
+        <span id="inspTitle">Кабинет</span>
+        <span class="insp-btns">
+          <button class="insp-close" id="inspCollapse" onclick="toggleInspectorCollapse()">–</button>
+          <button class="insp-close" onclick="closeInspector()">✕</button>
+        </span>
+      </div>
+      <div id="inspBody"></div>
+    </div>
+        <div id="patientCard" class="hidden">
+      <div class="insp-head">
+        <span id="pcTitle">Пациент</span>
+        <button class="insp-close" onclick="closePatientCard()">✕</button>
+      </div>
+      <div id="pcBody"></div>
+    </div>
+  </div>
+
+  <div id="shop" class="panel">
+    <div class="tabs">
+      <div class="tab active" data-tab="rooms" onclick="switchTab('rooms')">🏠 Комнаты</div>
+      <div class="tab" data-tab="staff" onclick="switchTab('staff')">👨‍⚕️ Персонал</div>
+    </div>
+    <div class="shopList" id="shopList"></div>
+    <div id="shopFoot"></div>
+  </div>
+
+  <div id="bottomBar">
+    <div id="goals" class="panel">
+      <div class="section-title" id="goalsTitle">🎯 Цели уровня 1</div>
+      <div id="goalsList"></div>
+    </div>
+    <div id="log" class="panel">
+      <div class="section-title">📜 События</div>
+      <div id="logContent"></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="overlay">
+  <div class="modal" id="modalContent">
+    <div class="modal-badge">🏥</div>
+    <h1>Клиника: Путь к успеху</h1>
+    <p>Вы — заведующий маленькой клиникой. Стройте кабинеты, нанимайте врачей и медсестёр, следите за очередью и настроением пациентов.</p>
+    <div class="modal-hints">
+      <div>💡 Комнату можно повернуть перед установкой — клавиша R или правый клик.</div>
+      <div>💡 Клик по кабинету — управление: персонал, оборудование, приём.</div>
+      <div>💡 Скамейки — открытая зона. Сидящие пациенты злятся вдвое медленнее.</div>
+    </div>
+    <div id="startButtons">
+      <button class="btn" onclick="startNewGame()">Начать игру</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/nav.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/render.js"></script>
+<script src="js/game.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/save.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
