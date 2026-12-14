@@ -8,7 +8,6 @@
   --floor:#f3efe6;
   --shadow:0 18px 40px -18px rgba(0,0,0,.75);
 }
-
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
@@ -59,15 +58,17 @@ body::after{
 .i-queue{background:linear-gradient(145deg,rgba(255,95,162,.28),rgba(255,95,162,.1))}
 .i-rooms{background:linear-gradient(145deg,rgba(45,212,191,.28),rgba(45,212,191,.1))}
 .stat-body{display:flex;flex-direction:column;line-height:1.15}
-.stat-value{font-weight:800;font-size:18px;letter-spacing:.2px;font-variant-numeric:tabular-nums}
-.stat-label{font-size:10.5px;color:var(--dim);letter-spacing:.4px}
+
+/* v2.0 шаг 1.4: clamp для шрифтов */
+.stat-value{font-weight:800;font-size:clamp(14px,2.2vw,18px);letter-spacing:.2px;font-variant-numeric:tabular-nums}
+.stat-label{font-size:clamp(9px,1.4vw,10.5px);color:var(--dim);letter-spacing:.4px}
+
 .money{color:var(--mint)} .rep{color:var(--amber)} .day{color:var(--cyan)}
 .stat-value.pulse{animation:pop .35s ease}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
 .microbar{width:74px;height:3px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:3px;overflow:hidden}
 .microbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--teal));transition:width .25s linear}
 .microbar.rep i{background:linear-gradient(90deg,var(--amber),var(--mint))}
-
 .controls{margin-left:auto;display:flex;align-items:center;gap:8px}
 .speedgroup{display:flex;gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
 .ctl{
@@ -83,19 +84,19 @@ body::after{
 /* ---------- CANVAS ---------- */
 #canvasWrap{position:relative;display:grid;place-items:center;padding:8px;overflow:hidden}
 #canvas{
-  display:block;border-radius:12px;cursor:pointer;touch-action:manipulation;
+  display:block;border-radius:12px;cursor:pointer;
   background:var(--floor);box-shadow:0 10px 30px -12px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.08);
   touch-action: none;
   overscroll-behavior: contain;
 }
 #levelChip{
-  position:absolute;top:14px;left:16px;font-size:11.5px;font-weight:700;letter-spacing:.5px;
+  position:absolute;top:14px;left:16px;
+  font-size:clamp(10px,1.6vw,11.5px);font-weight:700;letter-spacing:.5px;
   padding:6px 12px;border-radius:999px;color:#04222a;
   background:linear-gradient(120deg,var(--mint),var(--cyan));
   box-shadow:0 8px 20px -10px var(--mint); pointer-events:none;
 }
 @keyframes questIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
-
 
 #tooltip{
   position:absolute;z-index:30;pointer-events:none;font-size:11.5px;line-height:1.5;
@@ -138,6 +139,13 @@ body::after{
 .tab:hover{color:var(--text);border-color:var(--line2)}
 .tab.active{background:linear-gradient(145deg,rgba(76,201,255,.34),rgba(52,224,161,.2));color:var(--text);border-color:var(--line2)}
 .tab.quest{border-color:var(--amber);color:var(--text);box-shadow:0 0 14px -6px var(--amber)}
+
+/* v2.0 шаг 1.3: overscroll-behavior */
+.shopList,#goalsList,#logContent,.modal,#inspector{
+  scrollbar-width:thin;scrollbar-color:var(--teal) rgba(0,0,0,.28);
+  overscroll-behavior: contain;
+}
+
 .shopList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:5px}
 .shopItem{
   display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;cursor:pointer;
@@ -176,7 +184,10 @@ body::after{
 #goals,#log{display:flex;flex-direction:column;min-height:0}
 .section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--dim);margin-bottom:8px;flex-shrink:0}
 #goalsList{flex:1;min-height:0;overflow-y:auto;padding-right:6px}
-.goal{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:12.5px}
+
+/* v2.0 шаг 1.4: clamp для целей */
+.goal{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:clamp(11px,1.6vw,12.5px)}
+
 .goal-check{
   width:19px;height:19px;border-radius:6px;border:2px solid var(--line2);flex-shrink:0;
   display:grid;place-items:center;font-size:11px;color:#04222a;transition:.25s;
@@ -187,13 +198,15 @@ body::after{
 .goal-progress{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
 .goal-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:3px;overflow:hidden}
 .goal-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mint));transition:width .3s}
-#logContent{flex:1;min-height:0;overflow-y:auto;font-size:11.5px;line-height:1.65;padding-right:6px}
+
+/* v2.0 шаг 1.4: clamp для лога */
+#logContent{flex:1;min-height:0;overflow-y:auto;font-size:clamp(10px,1.5vw,11.5px);line-height:1.65;padding-right:6px}
+
 .log-entry{padding-left:8px;border-left:2px solid var(--line2);margin-bottom:3px;color:var(--dim)}
 .log-entry.good{color:var(--mint);border-color:var(--mint)}
 .log-entry.bad{color:var(--coral);border-color:var(--coral)}
 .log-entry.info{color:var(--cyan);border-color:var(--cyan)}
 .log-entry.warn{color:var(--amber);border-color:var(--amber)}
-
 /* ---------- MODAL ---------- */
 #overlay{
   position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
@@ -209,8 +222,11 @@ body::after{
 }
 @keyframes modalIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
 .modal-badge{font-size:40px;margin-bottom:6px;filter:drop-shadow(0 6px 16px rgba(52,224,161,.5))}
-.modal h1{font-size:26px;margin-bottom:12px;letter-spacing:.3px}
-.modal p{color:var(--dim);font-size:14px;line-height:1.65;margin-bottom:14px}
+
+/* v2.0 шаг 1.4: clamp для модалок */
+.modal h1{font-size:clamp(20px,4vw,26px);margin-bottom:12px;letter-spacing:.3px}
+.modal p{color:var(--dim);font-size:clamp(12px,2vw,14px);line-height:1.65;margin-bottom:14px}
+
 .modal-hints{text-align:left;font-size:12px;color:var(--dim);background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px;line-height:1.8}
 .modal-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
 .ms{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:11px;padding:10px}
@@ -229,7 +245,6 @@ body::after{
 .btn.danger{background:linear-gradient(135deg,var(--coral),var(--rose));color:#fff;box-shadow:0 12px 26px -12px var(--coral)}
 
 /* ---------- SCROLLBARS ---------- */
-.shopList,#goalsList,#logContent,.modal,#inspector{scrollbar-width:thin;scrollbar-color:var(--teal) rgba(0,0,0,.28)}
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-track{background:rgba(0,0,0,.28);border-radius:9px}
 ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan),var(--teal));border-radius:9px;border:2px solid rgba(0,0,0,.28)}
@@ -248,7 +263,6 @@ body::after{
   .shopList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
   .shopItem{min-width:196px;flex-shrink:0}
   .shopItem:hover{transform:translateY(-3px)}
- 
 }
 @media (max-width:620px){
   #game{padding:6px;gap:6px;grid-template-rows:auto minmax(190px,1fr) auto auto}
@@ -261,11 +275,12 @@ body::after{
   #goals,#log{height:132px}
   #inspector{width:calc(100% - 32px)}
   #levelChip{font-size:10px;padding:5px 9px}
-
-  
   .modal{padding:24px 18px} .modal h1{font-size:21px}
 }
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+
 /* инспектор: сворачивание и мобильная шторка */
 .insp-head{gap:6px}
 .insp-btns{display:flex;gap:4px}
@@ -273,9 +288,11 @@ body::after{
 @media (max-width:940px){
   #inspector{left:8px;right:8px;width:auto;bottom:8px;max-height:46%;}
 }
+
 /* v1.3: строка зарплат */
 #salary{margin-top:1px}
 #salary.danger{color:var(--coral);font-weight:700}
+
 /* v1.4: карточка пациента */
 #patientCard{
   position:absolute;right:16px;bottom:16px;width:252px;z-index:25;
@@ -286,22 +303,24 @@ body::after{
 @media (max-width:940px){
   #patientCard{left:8px;right:8px;width:auto;bottom:8px;max-height:40%;}
 }
+
 /* v1.5: чип событий */
 #eventChip{
   position:absolute;top:44px;left:50%;transform:translateX(-50%);
   max-width:min(460px,74%);text-align:center;pointer-events:none;z-index:20;
-  background:var(--surface3);border:1px solid rgba(255,93,93,.55);border-radius:12px;
+  background:var(--surface3); border:1px solid rgba(255,93,93,.55);border-radius:12px;
   padding:7px 14px;font-size:12px;line-height:1.45;color:var(--text);
   box-shadow:0 10px 26px -12px rgba(255,93,93,.5);
   animation:questIn .3s ease;
 }
 #eventChip b{color:var(--coral)}
 @media (max-width:620px){ #eventChip{top:70px;font-size:10.5px;max-width:80%} }
+
 /* ===== v1.8: блокировка портретной ориентации ===== */
 #rotateOverlay{display:none}
-@media (orientation:portrait) and (max-width:900px){
+@media (orientation:portrait){
   #rotateOverlay{
-    display:flex;position:fixed;inset:0;z-index:9999;
+    display:flex!important;position:fixed;inset:0;z-index:9999;
     flex-direction:column;align-items:center;justify-content:center;
     background:rgba(4,20,29,.97);color:var(--text);
     font-size:18px;text-align:center;padding:30px;gap:16px;
@@ -342,10 +361,12 @@ body::after{
 }
 #shopHandle .sh-arrow{transition:transform .3s;font-size:11px}
 #shop.open #shopHandle .sh-arrow{transform:rotate(180deg)}
+
+/* v2.0 шаг 1.2: dvh вместо vh */
 @media (max-width:900px){
   #shop{
     position:fixed;left:0;right:0;bottom:0;z-index:45;
-    max-height:58vh;border-radius:18px 18px 0 0;
+    max-height:58dvh;border-radius:18px 18px 0 0;
     transform:translateY(calc(100% - 52px));
     transition:transform .32s cubic-bezier(.2,.8,.3,1);
     box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
@@ -374,12 +395,14 @@ body::after{
   animation:gbPulse 1.4s ease-in-out infinite;
 }
 @keyframes gbPulse{50%{opacity:.35}}
+
+/* v2.0 шаг 1.2: dvh вместо vh */
 @media (max-width:900px){
   #bottomBar{grid-template-columns:1fr;height:0;gap:0}
   #log{display:none}
   #goals{
     position:fixed;left:0;right:0;bottom:0;z-index:44;
-    max-height:42vh;transform:translateY(100%);
+    max-height:42dvh;transform:translateY(100%);
     transition:transform .3s cubic-bezier(.2,.8,.3,1);
     border-radius:18px 18px 0 0;
     box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
@@ -387,25 +410,26 @@ body::after{
   #goals.open{transform:translateY(0)}
   #goalsBtn{display:block}
 }
+
 /* v1.8.1: индикатор скорости на верхней панели */
 #speedLabel{
   font-size:11px;font-weight:700;color:var(--cyan);letter-spacing:.3px;
   padding:6px 10px;border-radius:8px;background:rgba(76,201,255,.12);
   border:1px solid var(--line);white-space:nowrap;
 }
-/* на десктопе чип паузы с поля убираем, на телефоне оставляем */
-
 @media (max-width:900px){ #speedLabel{display:none} }
+
 /* v1.8.2: обучающий чип в верхней панели */
 #questChip{
   flex:1 1 220px;min-width:0;max-width:460px;
-  text-align:center;font-size:11.5px;line-height:1.4;
+  text-align:center;
+  font-size:clamp(10px,1.5vw,11.5px);line-height:1.4;
   padding:6px 12px;border-radius:10px;
   background:rgba(255,176,32,.10);border:1px solid rgba(255,176,32,.5);
   color:var(--text);pointer-events:none;
 }
 #questChip b{color:var(--amber)}
-#questChip span{display:block;font-size:10px;color:var(--dim);margin-top:1px}
+#questChip span{display:block;font-size:clamp(9px,1.3vw,10px);color:var(--dim);margin-top:1px}
 @media (max-width:900px){
   #questChip{order:10;flex-basis:100%;max-width:none}
 }
@@ -417,6 +441,23 @@ body::after{
   animation:pausePulse 1.4s ease-in-out infinite;
 }
 @keyframes pausePulse{50%{opacity:.6}}
+
 /* v1.8.3: fullscreen-режим */
 :fullscreen #topBar, :-webkit-full-screen #topBar{border-radius:0}
 :fullscreen #canvasWrap, :-webkit-full-screen #canvasWrap{border-radius:0}
+
+/* ===== v2.0 шаг 1.1: сенсорные экраны (PDF п.1) ===== */
+@media (pointer: coarse){
+  .ctl{ min-width:44px; min-height:44px; font-size:16px; }
+  .stat-icon{ width:42px; height:42px; font-size:20px; }
+  .stat-value{ font-size:16px; }
+  .shopItem{ min-height:48px; padding:11px; }
+  .shopIcon{ width:44px; height:44px; font-size:22px; }
+  .insp-row{ font-size:12.5px; padding:4px 0; }
+  .insp-btn{ min-height:44px; font-size:13px; }
+  .placeBtn{ min-height:44px; font-size:13px; }
+  .btn{ min-height:48px; font-size:15px; }
+  .tab{ min-height:44px; }
+  #goalsBtn{ min-height:44px; font-size:13px; }
+  #shopHandle{ min-height:48px; font-size:14px; }
+}
