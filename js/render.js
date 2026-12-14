@@ -1,5 +1,18 @@
 // ============ ЭФФЕКТЫ ============
 const view = { scale:1, dpr:1 };
+// v2.0 камера: zoom=1 и центр поля = сегодняшняя картинка
+const cam = { x: LOGICAL_W/2, y: LOGICAL_H/2, zoom: 1 };
+function clampCam(){
+  const hw = (LOGICAL_W/2)/cam.zoom, hh = (LOGICAL_H/2)/cam.zoom;
+  cam.x = clamp(cam.x, hw, LOGICAL_W-hw);
+  cam.y = clamp(cam.y, hh, LOGICAL_H-hh);
+}
+function applyCam(){
+  const a = view.scale * cam.zoom * view.dpr;
+  const tx = canvas.width/2  - cam.x*a;
+  const ty = canvas.height/2 - cam.y*a;
+  ctx.setTransform(a,0,0,a,tx,ty);
+}
 const particles = [];
 const floaters = [];
 const motes = [];
@@ -623,6 +636,7 @@ function drawHover(){
 // ============ ОБЩИЙ РЕНДЕР (единая глубина) ============
 function render(time){
   ctx.save();
+  applyCam();
   if(shakeT>0){
     const k=shakeT/0.24;
     ctx.translate(rand(-1,1)*shakeAmp*k, rand(-1,1)*shakeAmp*k);
