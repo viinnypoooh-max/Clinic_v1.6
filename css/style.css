@@ -556,3 +556,48 @@ body::after{
   #placeBar{padding:6px}
   #placeBar .placeHint{display:none}
 }
+/* ============================================================
+   v2.1 · ШАГ 5: компактный верх и панель стройки
+   Крутилки — только эти шесть значений.
+   ============================================================ */
+:root{
+  --ctlSize:34px;      /* кнопки ⏸ ▶ ⏩ ⏭ ⛶ 🔊 ⟳ и «Цели» · было 44 */
+  --ctlFont:14px;      /* иконка внутри них · было 16 */
+  --statIcon:30px;     /* плитка стата 💰 🌅 ⭐ 👥 ⏳ 🏥 · было 42 */
+  --statFont:13px;     /* значение стата · было 16 */
+  --placeBtnH:36px;    /* Установить / Повернуть / ✕ · было 44 */
+  --placeFont:11.5px;  /* текст в них · было 13 */
+}
+
+@media (pointer:coarse){
+  .ctl{
+    width:var(--ctlSize); height:var(--ctlSize);
+    min-width:var(--ctlSize); min-height:var(--ctlSize);
+    font-size:var(--ctlFont); border-radius:8px;
+  }
+  .controls{gap:4px}
+  .speedgroup{gap:2px;padding:2px}
+  #speedLabel{font-size:10px;padding:5px 8px}
+  #goalsBtn{min-height:var(--ctlSize);font-size:12px;padding:6px 12px}
+  .stat-icon{
+    width:var(--statIcon); height:var(--statIcon);
+    font-size:calc(var(--statIcon) * 0.5);
+  }
+  .stat-value{font-size:var(--statFont)}
+  .stat{min-width:66px}
+}
+
+/* панель стройки: одна строка кнопок, длинная подсказка убрана */
+#placeBar{
+  width:min(360px, calc(100% - 12px));
+  padding:5px; gap:4px; border-radius:12px;
+}
+#placeBar .placeBtn{
+  display:flex; align-items:center; justify-content:center;
+  height:var(--placeBtnH); min-height:var(--placeBtnH);
+  padding:0 4px; font-size:var(--placeFont); border-radius:8px;
+}
+#placeBar .placeBtn.cancel{flex:0 0 40px}
+@media (max-width:900px){
+  #placeBar .placeHint{display:none}
+}
