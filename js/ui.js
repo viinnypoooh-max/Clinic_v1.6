@@ -4,7 +4,7 @@ let questShownStep=-1, questCelebrate=false;
 let shopOpen=false, goalsOpen=false;
 
 // v2.1: мобильные хелперы
-const isMobileUI = ()=> window.matchMedia('(max-width: 900px)').matches;
+const isMobileUI = ()=> window.matchMedia('(max-width: 940px)').matches;
 const isCoarseUI = ()=> window.matchMedia('(pointer: coarse)').matches;
 
 // v2.1 шаг 4: закрыть обе шторки
@@ -132,7 +132,7 @@ function hintText(){
   const rec=roomsOfType('reception');
   const nq=state.patients.filter(p=>p.state==='queue').length;
   if(state.bumpAcc>4) return '⚠ Узкий проход: пациенты толкаются — расширьте до 2 клеток';
-  if(!rec.length) return 'Постройте ресепшн — вкладка «Комнаты»';
+  if(!rec.length) return 'Постройте ресепшн в магазине справа';
   if(!rec.some(r=>staffInRoom(r))) return 'Кликните по ресепшену → нанять администратора';
   if(!state.rooms.some(r=>RL(r).kind==='office' && staffInRoom(r))) return 'Кликните по кабинету → нанять врача';
   const closedNeeded = state.patients.some(p=>p.state==='queue' && roomsOfType(p.chain[p.step]).length && roomsOfType(p.chain[p.step]).every(r=>r.open===false));
@@ -142,7 +142,6 @@ function hintText(){
   if(state.levelCompleted) return 'Уровень пройден! Свободный режим';
   return 'Клик по кабинету — управление · R — поворот при стройке';
 }
-// v2.1 шаг 4: отсюда панель призрака обновляется каждые 0.12 с
 function updateHint(){
   updatePlaceBar();
   if(state.selectedTool) return;
@@ -154,9 +153,6 @@ function updateHint(){
 function updateTutorial(){
   const chip=document.getElementById('questChip');
   if(!state.started || currentLevelIndex!==0){
-    chip.classList.add('hidden'); questShownStep=-1; return;
-  }
-  if(state.speed===0 && !state.tutorialDone){
     chip.classList.add('hidden'); questShownStep=-1; return;
   }
   if(state.tutorialDone){
@@ -211,7 +207,6 @@ function selectRoom(type){
   if(state.money<def.price){ addLog('Недостаточно средств!','bad'); Sfx.play('error'); return; }
   if(state.selectedTool && state.selectedTool.type===type) state.selectedTool=null;
   else state.selectedTool={kind:'room',type,ori:0};
-  // на мобильном сразу сворачиваем шторку — поле и панель действий на виду
   if(isMobileUI() && shopOpen && state.selectedTool){
     shopOpen=false;
     document.getElementById('shop').classList.remove('open');
@@ -301,7 +296,6 @@ function updateInspector(){
     html += `<div class="insp-row"><span>Свободных мест</span><b>${free}/${L.seats.length}</b></div>`;
     html += `<div class="insp-row"><span>Раздражение сидя</span><b>×0.5</b></div>`;
     html += `<div class="insp-note">Открытая зона — пациенты заходят с любой стороны. Чем больше скамеек, тем спокойнее очередь.</div>`;
-    // v2.1 шаг 6: сидящие и идущие к местам — кнопки в карточку пациента
     const seated=state.patients
       .filter(p=>p.seat && p.seat.roomId===r.id)
       .sort((a,b)=>a.seat.idx-b.seat.idx);
@@ -332,7 +326,6 @@ function updateInspector(){
       html += `<div class="insp-row"><span>Пациент</span><b>${pName}</b></div>`;
       html += `<div class="insp-row"><span>Сложность</span><b>${tierOf(patient.complexity).name}</b></div>`;
       html += `<div class="insp-row"><span>Маршрут</span><b>${patient.step}/${patient.chain.length-1}</b></div>`;
-      // v2.1 шаг 6: карточка из инспектора — на телефоне не нужно попадать в тело
       html += `<button class="insp-btn" onclick="openPatientCard(${patient.id})">👤 Карточка пациента</button>`;
     }
     if(!doc){

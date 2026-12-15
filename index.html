@@ -2,139 +2,90 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Клиника: Путь к успеху</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-
-  <!-- ===== ВЕРХНЯЯ ПАНЕЛЬ ===== -->
-  <header id="topBar" class="panel">
-    <div class="stat">
-      <div class="stat-icon i-money">💰</div>
-      <div class="stat-body">
-        <span class="stat-value money" id="money">5 000₽</span>
-        <span class="stat-label">Баланс</span>
-        <span class="stat-label" id="salary">Зарплаты: 0₽/день</span>
-      </div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon i-day" id="dayIcon">🌅</div>
-      <div class="stat-body">
-        <span class="stat-value day"><span id="day">День 1</span> · <span id="time">08:00</span></span>
-        <span class="stat-label">День</span>
-        <div class="microbar"><i id="dayBar"></i></div>
-      </div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon i-rep">⭐</div>
-      <div class="stat-body">
-        <span class="stat-value rep" id="rep">50%</span>
-        <span class="stat-label">Репутация</span>
-        <div class="microbar rep"><i id="repBar"></i></div>
-      </div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon i-served">👥</div>
-      <div class="stat-body">
-        <span class="stat-value" id="served">0</span>
-        <span class="stat-label">Вылечено</span>
-      </div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon i-queue">⏳</div>
-      <div class="stat-body">
-        <span class="stat-value" id="queue">0</span>
-        <span class="stat-label">В очереди</span>
-      </div>
-    </div>
-    <div class="stat">
-      <div class="stat-icon i-rooms">🏥</div>
-      <div class="stat-body">
-        <span class="stat-value" id="rooms">0</span>
-        <span class="stat-label">Кабинетов</span>
-      </div>
-    </div>
-
-    <div class="controls">
-      <span id="speedLabel">⏸ Пауза</span>
-      <div class="speedgroup">
-        <button class="ctl" id="sp0" onclick="setSpeed(0)" title="Пауза (Space)">⏸</button>
-        <button class="ctl" id="sp1" onclick="setSpeed(1)" title="Скорость ×1 (1)">▶</button>
-        <button class="ctl" id="sp2" onclick="setSpeed(2)" title="Скорость ×2 (2)">⏩</button>
-        <button class="ctl" id="sp3" onclick="setSpeed(3)" title="Скорость ×3 (3)">⏭</button>
-      </div>
-      <button class="ctl" id="fsBtn" onclick="toggleFullscreen()" title="Полный экран">⛶</button>
-      <button class="ctl active" id="soundBtn" onclick="toggleSound()" title="Звук (M)">🔊</button>
-      <button class="ctl danger" onclick="showRestartModal()" title="Начать заново">⟳</button>
-    </div>
-  </header>
-
-  <!-- ===== ПОЛЕ ===== -->
-  <main id="canvasWrap" class="panel">
-    <canvas id="canvas"></canvas>
-
-    <button id="goalsBtn" onclick="toggleGoals()">🎯 Цели <span class="gb-dot"></span></button>
-
-    <div id="leftControls"></div>
-
-    <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
-    <div id="eventChip" class="hidden"></div>
-    <div id="questChip" class="hidden"></div>
-    <div id="tooltip" class="hidden"></div>
-
-    <div id="inspector" class="hidden">
-      <div class="insp-head">
-        <span id="inspTitle">Кабинет</span>
-        <span class="insp-btns">
-          <button class="insp-close" id="inspCollapse" onclick="toggleInspectorCollapse()" title="Свернуть">–</button>
-          <button class="insp-close" onclick="closeInspector()" title="Закрыть">✕</button>
-        </span>
-      </div>
-      <div id="inspBody"></div>
-    </div>
-
-    <div id="patientCard" class="hidden">
-      <div class="insp-head">
-        <span id="pcTitle">Пациент</span>
-        <button class="insp-close" onclick="closePatientCard()" title="Закрыть">✕</button>
-      </div>
-      <div id="pcBody"></div>
-    </div>
-        <!-- v2.1: действия призрака поверх поля (тач) -->
-    <div id="placeBar" class="hidden">
-      <span class="placeHint">Коснитесь поля — призрак покажет место. Ведите пальцем для точной установки.</span>
-      <div class="placeRow">
-        <button class="placeBtn go" id="placeGoBtn" onclick="confirmPlace()">✅ Установить</button>
-        <button class="placeBtn rot" onclick="rotateTool()">⟲ Повернуть</button>
-        <button class="placeBtn cancel" onclick="cancelTool()">✕</button>
-      </div>
-    </div>
-  </main>
-
-  <!-- ===== МАГАЗИН ===== -->
-  <aside id="shop" class="panel">
-    <div id="shopHandle" onclick="toggleShop()"><span class="sh-arrow">▲</span> 🏗 Магазин</div>
-    <div class="shopList" id="shopList"></div>
-    <div id="shopFoot">Выберите комнату и кликните на поле</div>
-  </aside>
-
-  <!-- ===== НИЖНЯЯ ПАНЕЛЬ ===== -->
-  <footer id="bottomBar">
-    <section id="goals" class="panel">
-      <div class="section-title" id="goalsTitle">🎯 Цели уровня 1</div>
-      <div id="goalsList"></div>
-    </section>
-    <section id="log" class="panel">
-      <div class="section-title">📜 События</div>
-      <div id="logContent"></div>
-    </section>
-  </footer>
-
+<div id="rotateOverlay">
+  <div class="ro-icon">📱</div>
+  <p>Поверните телефон горизонтально,<br>чтобы начать приём пациентов</p>
 </div>
 
-<!-- ===== МОДАЛКИ ===== -->
+<div id="game">
+  <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
+  <div id="topBar" class="panel">
+    <div class="stat"><div class="stat-icon i-money">💰</div><div class="stat-body"><div class="stat-value money" id="money">5 000₽</div><div class="stat-label">Баланс</div><div class="stat-label" id="salary">Зарплаты: 0₽/день</div></div></div>
+    <div class="stat"><div class="stat-icon i-day">🌅</div><div class="stat-body"><div class="stat-value day" id="day">День 1</div><div class="stat-label" id="time">08:00</div><div class="microbar"><i id="dayBar"></i></div></div></div>
+    <div class="stat"><div class="stat-icon i-rep">⭐</div><div class="stat-body"><div class="stat-value rep" id="rep">50%</div><div class="stat-label">Репутация</div><div class="microbar rep"><i id="repBar"></i></div></div></div>
+    <div class="stat"><div class="stat-icon i-served">👥</div><div class="stat-body"><div class="stat-value" id="served">0</div><div class="stat-label">Вылечено</div></div></div>
+    <div class="stat"><div class="stat-icon i-queue">⏳</div><div class="stat-body"><div class="stat-value" id="queue">0</div><div class="stat-label">В очереди</div></div></div>
+    <div class="stat"><div class="stat-icon i-rooms">🏥</div><div class="stat-body"><div class="stat-value" id="rooms">0</div><div class="stat-label">Кабинетов</div></div></div>
+    <div id="questChip" class="hidden"></div>
+    <div id="eventChip" class="hidden"></div>
+    <span id="speedLabel">⏸ Пауза</span>
+    <div class="controls">
+      <div class="speedgroup">
+        <button class="ctl" id="sp0" onclick="setSpeed(0)">⏸</button>
+        <button class="ctl" id="sp1" onclick="setSpeed(1)">▶</button>
+        <button class="ctl" id="sp2" onclick="setSpeed(2)">⏩</button>
+        <button class="ctl" id="sp3" onclick="setSpeed(3)">⏭</button>
+      </div>
+      <button class="ctl" id="fsBtn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
+      <button class="ctl" id="soundBtn" onclick="toggleSound()">🔊</button>
+      <button class="ctl danger" onclick="showRestartModal()" title="Заново">⟳</button>
+    </div>
+  </div>
+
+  <!-- ПОЛЕ -->
+  <div id="canvasWrap" class="panel">
+    <div id="leftControls">
+      <button class="ctl" id="goalsBtnLeft" onclick="toggleGoals()" title="Цели">🎯</button>
+    </div>
+    <canvas id="canvas" width="880" height="572"></canvas>
+    <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
+    <div id="tooltip" class="hidden"></div>
+
+    <!-- Плавающая панель установки комнаты на сенсорных экранах -->
+    <div id="placeBar" class="hidden">
+      <button class="placeBtn go" id="placeGoBtn" onclick="confirmPlace()">✅ Установить</button>
+      <button class="placeBtn rot" onclick="rotateTool()">⟲ Повернуть</button>
+      <button class="placeBtn cancel" onclick="cancelTool()">✕ Отмена</button>
+    </div>
+
+    <div id="inspector" class="hidden">
+      <div class="insp-head"><span id="inspTitle">Кабинет</span><div class="insp-btns"><button class="insp-close" id="inspCollapse" onclick="toggleInspectorCollapse()">–</button><button class="insp-close" onclick="closeInspector()">✕</button></div></div>
+      <div id="inspBody"></div>
+    </div>
+    <div id="patientCard" class="hidden">
+      <div class="insp-head"><span id="pcTitle">Пациент</span><button class="insp-close" onclick="closePatientCard()">✕</button></div>
+      <div id="pcBody"></div>
+    </div>
+  </div>
+
+  <!-- МАГАЗИН -->
+  <div id="shop" class="panel">
+    <div id="shopHandle" onclick="toggleShop()">
+      <span class="sh-arrow">▲</span> 🏗 Магазин
+    </div>
+    <div class="shopList" id="shopList"></div>
+    <div id="shopFoot">Выберите комнату и кликните на поле</div>
+  </div>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <div id="bottomBar">
+    <div id="goals" class="panel">
+      <div class="section-title" id="goalsTitle">🎯 Цели уровня 1</div>
+      <div id="goalsList"></div>
+    </div>
+    <div id="log" class="panel">
+      <div class="section-title">📜 События</div>
+      <div id="logContent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- СТАРТОВАЯ МОДАЛКА -->
 <div id="overlay">
   <div class="modal" id="modalContent">
     <div class="modal-badge">🏥</div>
@@ -149,7 +100,6 @@
   </div>
 </div>
 
-<!-- ПОРЯДОК ПОДКЛЮЧЕНИЯ (README, раздел 6) — не менять -->
 <script src="js/data.js"></script>
 <script src="js/levels.js"></script>
 <script src="js/audio.js"></script>
