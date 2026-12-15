@@ -109,6 +109,15 @@
       </div>
       <div id="pcBody"></div>
     </div>
+        <!-- v2.1: действия призрака поверх поля (тач) -->
+    <div id="placeBar" class="hidden">
+      <span class="placeHint">Коснитесь поля — призрак покажет место. Ведите пальцем для точной установки.</span>
+      <div class="placeRow">
+        <button class="placeBtn go" id="placeGoBtn" onclick="confirmPlace()">✅ Установить</button>
+        <button class="placeBtn rot" onclick="rotateTool()">⟲ Повернуть</button>
+        <button class="placeBtn cancel" onclick="cancelTool()">✕</button>
+      </div>
+    </div>
   </main>
 
   <!-- ===== МАГАЗИН ===== -->
