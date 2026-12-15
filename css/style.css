@@ -492,3 +492,47 @@ body::after{
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+/* ============================================================
+   v2.1 · ШАГ 2: магазин-шторка на узких экранах (обе ориентации)
+   Вставить в САМЫЙ КОНЕЦ css/style.css.
+   Блок намеренно последний: перекрывает прежние правила
+   orientation:landscape и max-width:900px.
+   ============================================================ */
+@media (max-width:900px){
+  :root{ --dockH: calc(56px + env(safe-area-inset-bottom, 0px)); }
+
+  /* поле на всю ширину; третья строка сетки (низ) убрана в ноль */
+  #game{
+    grid-template-columns:1fr;
+    grid-template-rows:auto minmax(0,1fr) 0;
+  }
+
+  /* резерв снизу, чтобы ручка шторки не накрывала клетки */
+  #canvasWrap{ padding-bottom: calc(var(--dockH) + 6px); }
+
+  /* магазин — нижняя шторка */
+  #shop{
+    position:fixed; left:0; right:0; bottom:0; z-index:45;
+    max-height:62dvh;
+    border-radius:18px 18px 0 0;
+    transform:translateY(calc(100% - var(--dockH)));
+    transition:transform .32s cubic-bezier(.2,.8,.3,1);
+    box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  #shop.open{ transform:translateY(0); }
+
+  /* ручка шторки */
+  #shopHandle{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    min-height:48px; margin-bottom:0; padding:10px; flex-shrink:0;
+    font-size:14px; font-weight:700; cursor:pointer;
+    color:var(--text); background:var(--surface3);
+    border:1px solid var(--line2); border-radius:12px;
+  }
+  #shopHandle .sh-arrow{ transition:transform .3s; font-size:11px; }
+  #shop.open #shopHandle .sh-arrow{ transform:rotate(180deg); }
+
+  /* инспектор и карточка пациента — над ручкой, не под ней */
+  #inspector, #patientCard{ bottom: calc(var(--dockH) + 8px); }
+}
