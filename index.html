@@ -7,11 +7,6 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div id="rotateOverlay">
-  <div class="ro-icon">📱</div>
-  <p>Поверните телефон горизонтально,<br>чтобы начать приём пациентов</p>
-</div>
-
 <div id="game">
   <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
   <div id="topBar" class="panel">
@@ -46,13 +41,6 @@
     <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
     <div id="tooltip" class="hidden"></div>
 
-    <!-- Плавающая панель установки комнаты на сенсорных экранах -->
-    <div id="placeBar" class="hidden">
-      <button class="placeBtn go" id="placeGoBtn" onclick="confirmPlace()">✅ Установить</button>
-      <button class="placeBtn rot" onclick="rotateTool()">⟲ Повернуть</button>
-      <button class="placeBtn cancel" onclick="cancelTool()">✕ Отмена</button>
-    </div>
-
     <div id="inspector" class="hidden">
       <div class="insp-head"><span id="inspTitle">Кабинет</span><div class="insp-btns"><button class="insp-close" id="inspCollapse" onclick="toggleInspectorCollapse()">–</button><button class="insp-close" onclick="closeInspector()">✕</button></div></div>
       <div id="inspBody"></div>
@@ -61,6 +49,13 @@
       <div class="insp-head"><span id="pcTitle">Пациент</span><button class="insp-close" onclick="closePatientCard()">✕</button></div>
       <div id="pcBody"></div>
     </div>
+  </div>
+
+  <!-- ПАНЕЛЬ УСТАНОВКИ КОМНАТЫ (поверх шторки магазина, приоритет тапа) -->
+  <div id="placeBar" class="hidden">
+    <button class="placeBtn go" id="placeGoBtn" onclick="confirmPlace()">✅ Установить</button>
+    <button class="placeBtn rot" onclick="rotateTool()">⟲ Повернуть</button>
+    <button class="placeBtn cancel" onclick="cancelTool()">✕ Отмена</button>
   </div>
 
   <!-- МАГАЗИН -->
@@ -75,7 +70,10 @@
   <!-- НИЖНЯЯ ПАНЕЛЬ -->
   <div id="bottomBar">
     <div id="goals" class="panel">
-      <div class="section-title" id="goalsTitle">🎯 Цели уровня 1</div>
+      <div class="insp-head" style="margin-bottom:4px">
+        <span class="section-title" id="goalsTitle" style="margin:0">🎯 Цели уровня 1</span>
+        <button class="insp-close" id="goalsCloseBtn" onclick="toggleGoals()">✕</button>
+      </div>
       <div id="goalsList"></div>
     </div>
     <div id="log" class="panel">
