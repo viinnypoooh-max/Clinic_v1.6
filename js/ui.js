@@ -2,15 +2,19 @@
 let currentTab='rooms', shopSig='', inspectorRoomId=null;
 let questShownStep=-1, questCelebrate=false;
 let shopOpen=false, goalsOpen=false;
+
+// v2.1: мобильные хелперы
 const isMobileUI = ()=> window.matchMedia('(max-width: 900px)').matches;
 const isCoarseUI = ()=> window.matchMedia('(pointer: coarse)').matches;
 
+// v2.1 шаг 4: закрыть обе шторки
 function closeDrawers(){
   shopOpen=false; goalsOpen=false;
   const s=document.getElementById('shop'); if(s) s.classList.remove('open');
   const g=document.getElementById('goals'); if(g) g.classList.remove('open');
 }
-// v2.1: плавающая панель действий призрака
+
+// v2.1 шаг 4: плавающая панель действий призрака
 function updatePlaceBar(){
   const bar=document.getElementById('placeBar');
   if(!bar) return;
@@ -26,8 +30,6 @@ function updatePlaceBar(){
   }
   if(btn) btn.disabled=!ok;
 }
-
-
 
 function pulseMoney(){
   const el=document.getElementById('money');
@@ -63,10 +65,8 @@ function updateStats(){
 function updateGoalsUI(){
   const lvl=getCurrentLevel();
   document.getElementById('goalsTitle').textContent = `🎯 Уровень ${lvl.id}: ${lvl.name}`;
-  let doneCount=0;
   document.getElementById('goalsList').innerHTML = lvl.goals.map(g=>{
     const cur=getGoalCurrent(g), done=cur>=g.target;
-    if(done) doneCount++;
     const pct=clamp(cur/g.target*100,0,100);
     return `<div class="goal ${done?'done':''}">
       <div class="goal-check">${done?'✓':''}</div>
@@ -76,11 +76,6 @@ function updateGoalsUI(){
       <div class="goal-progress">${Math.min(Math.floor(cur),g.target)}/${g.target}</div>
     </div>`;
   }).join('');
-  const gb=document.getElementById('goalsBtn');
-  if(gb){
-    const allDone=doneCount>=lvl.goals.length;
-    gb.innerHTML=`🎯 Цели ${doneCount}/${lvl.goals.length}${allDone?'':' <span class="gb-dot"></span>'}`;
-  }
 }
 function switchTab(tab){
   currentTab='rooms'; shopSig='';
@@ -131,14 +126,13 @@ function updateShopUI(){
   }
 }
 function hintText(){
-  const coarse=isCoarseUI();
-  if(!state.started) return coarse?'Выберите комнату и коснитесь поля':'Выберите комнату и кликните на поле';
+  if(!state.started) return 'Выберите комнату и кликните на поле';
   const q=activeQuest();
   if(q) return `📘 ${q.text}`;
   const rec=roomsOfType('reception');
   const nq=state.patients.filter(p=>p.state==='queue').length;
   if(state.bumpAcc>4) return '⚠ Узкий проход: пациенты толкаются — расширьте до 2 клеток';
-  if(!rec.length) return 'Постройте ресепшн — магазин 🏗';
+  if(!rec.length) return 'Постройте ресепшн — вкладка «Комнаты»';
   if(!rec.some(r=>staffInRoom(r))) return 'Кликните по ресепшену → нанять администратора';
   if(!state.rooms.some(r=>RL(r).kind==='office' && staffInRoom(r))) return 'Кликните по кабинету → нанять врача';
   const closedNeeded = state.patients.some(p=>p.state==='queue' && roomsOfType(p.chain[p.step]).length && roomsOfType(p.chain[p.step]).every(r=>r.open===false));
@@ -146,8 +140,9 @@ function hintText(){
   if(nq>=3 && !roomsOfType('waiting').length) return 'Очередь растёт — поставьте скамейки 🪑';
   if(nq>=4) return 'Много ожидающих: добавьте кабинет или медсестру';
   if(state.levelCompleted) return 'Уровень пройден! Свободный режим';
-  return coarse?'Тап по кабинету — управление · ⟲ — поворот при стройке':'Клик по кабинету — управление · R — поворот при стройке';
+  return 'Клик по кабинету — управление · R — поворот при стройке';
 }
+// v2.1 шаг 4: отсюда панель призрака обновляется каждые 0.12 с
 function updateHint(){
   updatePlaceBar();
   if(state.selectedTool) return;
@@ -243,28 +238,7 @@ function confirmPlace(){
   state.selectedTool=null;
   shopSig=''; updateShopUI(); updatePlaceBar();
 }
-// Плавающая панель действий призрака (тач-экраны)
-function updatePlaceBar(){
-  const bar=document.getElementById('placeBar');
-  if(!bar) return;
-  const show = !!state.selectedTool && state.selectedTool.kind==='room'
-    && isCoarseUI() && state.started && !state.dayEnded && !state.gameOver
-    && !shopOpen && !goalsOpen;
-  bar.classList.toggle('hidden', !show);
-  if(!show) return;
-  const btn=document.getElementById('placeGoBtn');
-  let ok=false;
-  if(mouseTile){
-    ok=placementValid(state.selectedTool.type, state.selectedTool.ori||0, mouseTile.x, mouseTile.y).ok;
-  }
-  if(btn) btn.disabled=!ok;
-}
 // ============ ШТОРКИ ============
-function closeDrawers(){
-  shopOpen=false; goalsOpen=false;
-  const s=document.getElementById('shop'); if(s) s.classList.remove('open');
-  const g=document.getElementById('goals'); if(g) g.classList.remove('open');
-}
 function toggleShop(){
   shopOpen=!shopOpen;
   if(shopOpen){
@@ -297,7 +271,6 @@ function openInspector(id){
   inspectorRoomId=id;
   closePatientCard();
   if(isMobileUI()) closeDrawers();
-  if(isMobileUI()) closeDrawers();
   document.getElementById('inspector').classList.remove('hidden');
   updateInspector(); Sfx.play('click');
 }
@@ -328,6 +301,18 @@ function updateInspector(){
     html += `<div class="insp-row"><span>Свободных мест</span><b>${free}/${L.seats.length}</b></div>`;
     html += `<div class="insp-row"><span>Раздражение сидя</span><b>×0.5</b></div>`;
     html += `<div class="insp-note">Открытая зона — пациенты заходят с любой стороны. Чем больше скамеек, тем спокойнее очередь.</div>`;
+    // v2.1 шаг 6: сидящие и идущие к местам — кнопки в карточку пациента
+    const seated=state.patients
+      .filter(p=>p.seat && p.seat.roomId===r.id)
+      .sort((a,b)=>a.seat.idx-b.seat.idx);
+    if(seated.length){
+      html += `<div class="insp-note" style="margin-top:8px">На скамейках — тап откроет карточку:</div>`;
+      for(const p of seated){
+        const irr=Math.floor(p.irritation);
+        const col=irr>65?'var(--coral)':irr>35?'var(--amber)':'var(--mint)';
+        html += `<button class="insp-btn" style="text-align:left" onclick="openPatientCard(${p.id})">${p.seated?'💤':'🚶'} ${p.name} · <b style="color:${col}">${irr}%</b></button>`;
+      }
+    }
   }else{
     html += `<div class="insp-row"><span>${def.kind==='desk'?'Администратор':'Врач'}</span><b>${doc?doc.name:'нет'}</b></div>`;
     if(doc) html += `<div class="insp-row"><span>Зарплата</span><b>${STAFF_TYPES[doc.type].salary}₽/день</b></div>`;
@@ -343,10 +328,12 @@ function updateInspector(){
     html += `<div class="insp-row"><span>Принято / выручка</span><b>${r.treated} · ${fmtMoney(r.revenue)}</b></div>`;
     html += `<div class="insp-row"><span>Ждут этот кабинет</span><b>${waiting}</b></div>`;
     if(patient){
-      const pName = (patient.mystery && !patient.revealed)?'❓ диагноз не установлен':DISEASES[patient.disease].name;
+      const pName=(patient.mystery&&!patient.revealed)?'❓ диагноз не установлен':DISEASES[patient.disease].name;
       html += `<div class="insp-row"><span>Пациент</span><b>${pName}</b></div>`;
       html += `<div class="insp-row"><span>Сложность</span><b>${tierOf(patient.complexity).name}</b></div>`;
       html += `<div class="insp-row"><span>Маршрут</span><b>${patient.step}/${patient.chain.length-1}</b></div>`;
+      // v2.1 шаг 6: карточка из инспектора — на телефоне не нужно попадать в тело
+      html += `<button class="insp-btn" onclick="openPatientCard(${patient.id})">👤 Карточка пациента</button>`;
     }
     if(!doc){
       const staffKey=def.staff;
@@ -388,7 +375,6 @@ function pickPatient(px,py){
 function openPatientCard(id){
   patientCardId=id;
   closeInspector();
-  if(isMobileUI()) closeDrawers();
   if(isMobileUI()) closeDrawers();
   document.getElementById('patientCard').classList.remove('hidden');
   updatePatientCard(); Sfx.play('click');
@@ -607,7 +593,7 @@ function resumeFromModal(){
 function updateUI(force){
   updateStats(); updateGoalsUI();
   if(force) shopSig='';
-  updateShopUI(); updateHint(); updateInspector(); updateTutorial(); updateEventChip(); updatePlaceBar();
+  updateShopUI(); updateHint(); updateInspector(); updateTutorial(); updateEventChip();
 }
 // ============ ТУЛТИП ============
 function updateTooltip(mx,my,clientX,clientY){
@@ -643,7 +629,7 @@ function updateTooltip(mx,my,clientX,clientY){
       const hidden = best.mystery && !best.revealed;
       html=`<b>${hidden?'❓ Загадочный пациент':d.icon+' '+d.name}</b>
         <div class="tt-row">${hidden?'Комплексное обследование':tierOf(best.complexity).name+' · ×'+best.complexity.toFixed(1)}</div>
-        <div class="tt-row">Маршрут: ${best.chain.slice(1).map((t,i)=>(hidden && i===best.chain.length-2)?'???':ROOM_TYPES[t].name).join(' → ')}</div>
+        <div class="tt-row">Маршрут: ${best.chain.slice(1).map((t,i)=>(hidden&&i===best.chain.length-2)?'???':ROOM_TYPES[t].name).join(' → ')}</div>
         <div class="tt-row">Раздражение: ${Math.floor(best.irritation)}%</div>`;
     }
   }
@@ -659,7 +645,7 @@ function updateTooltip(mx,my,clientX,clientY){
   tip.style.top=Math.max(6,ly)+'px';
 }
 function hideTooltip(){ document.getElementById('tooltip').classList.add('hidden'); }
-// ============ FULLSCREEN ============
+// ============ FULLSCREEN (v1.8.3) ============
 function toggleFullscreen(){
   const el=document.documentElement;
   const req=el.requestFullscreen||el.webkitRequestFullscreen||el.msRequestFullscreen;
