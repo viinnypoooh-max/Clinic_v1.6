@@ -19,8 +19,7 @@ function updatePlaceBar(){
   const bar=document.getElementById('placeBar');
   if(!bar) return;
   const show = !!state.selectedTool && state.selectedTool.kind==='room'
-    && isCoarseUI() && state.started && !state.dayEnded && !state.gameOver
-    && !shopOpen && !goalsOpen;
+    && isCoarseUI() && state.started && !state.dayEnded && !state.gameOver;
   bar.classList.toggle('hidden', !show);
   if(!show) return;
   const btn=document.getElementById('placeGoBtn');
@@ -30,6 +29,7 @@ function updatePlaceBar(){
   }
   if(btn) btn.disabled=!ok;
 }
+
 
 function pulseMoney(){
   const el=document.getElementById('money');
