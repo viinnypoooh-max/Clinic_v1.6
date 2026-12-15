@@ -341,47 +341,108 @@ body::after{
 #questChip b{color:var(--amber)}
 #questChip span{display:block;font-size:clamp(9px,1.2vw,10px);color:var(--dim);margin-top:1px}
 
-/* ---------- АДАПТИВ: КОМПАКТНЫЕ ЭКРАНЫ (ТЕЛЕФОНЫ В ЛАНДШАФТЕ) ---------- */
-@media (max-width:940px) and (orientation:landscape){
+/* ---------- АДАПТИВ v2.1: МОБИЛЬНЫЕ ШТОРКИ И ТАЧ-ПЕРЕМЕННЫЕ ---------- */
+:root{
+  --dockH: calc(56px + env(safe-area-inset-bottom, 0px));
+  --ctlSize: 34px;
+  --ctlFont: 14px;
+  --statIcon: 30px;
+  --statFont: 13px;
+  --placeBtnH: 36px;
+  --placeFont: 11.5px;
+}
+
+@media (max-width:900px){
   #game{
-    grid-template-columns:1fr 210px;
-    grid-template-rows:auto minmax(140px,1fr) 88px;
-    padding:4px;gap:4px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    padding: 4px;
+    gap: 4px;
   }
-  #topBar{padding:4px 8px;gap:6px}
-  .stat{min-width:58px}
-  .microbar{width:38px}
-  #speedLabel{display:none}
-  #questChip{max-width:260px;padding:4px 8px}
-  #bottomBar{grid-template-columns:1fr;height:88px}
-  #log{display:none}
-  #goalsBtnLeft{display:block}
+  #topBar{
+    grid-column: 1 / 2;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+  .stat{ min-width: 58px; }
+  .microbar{ width: 38px; }
+  #speedLabel{ display: none; }
+  #questChip{ max-width: 280px; padding: 4px 8px; }
+
+  /* Поле занимает весь экран, нижний отступ равен высоте ручки шторки */
+  #canvasWrap{
+    grid-column: 1 / 2;
+    padding-bottom: calc(var(--dockH) + 4px);
+  }
+  #goalsBtnLeft{ display: block; }
+
+  /* Магазин — нижняя выезжающая шторка */
+  #shop{
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 45;
+    max-height: 62dvh;
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    transform: translateY(calc(100% - var(--dockH)));
+    transition: transform .3s cubic-bezier(.2,.8,.3,1);
+    box-shadow: 0 -14px 36px -12px rgba(0,0,0,.85);
+  }
+  #shop.open{ transform: translateY(0); }
+  #shopHandle{
+    display: flex;
+    height: calc(var(--dockH) - 12px);
+    margin-bottom: 6px;
+  }
+
+  /* Нижняя панель: лог скрыт, цели — выезжающая шторка */
+  #bottomBar{ display: contents; }
+  #log{ display: none; }
   #goals{
-    position:fixed;left:6px;right:220px;bottom:6px;z-index:44;
-    max-height:55dvh;transform:translateY(calc(100% + 12px));
-    transition:transform .28s cubic-bezier(.2,.8,.3,1);
-    border-radius:14px;box-shadow:0 -12px 30px -10px rgba(0,0,0,.85);
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 44;
+    max-height: 54dvh;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.2,.8,.3,1);
+    box-shadow: 0 -14px 36px -12px rgba(0,0,0,.85);
   }
-  #goals.open{transform:translateY(0)}
-  #bottomBar{display:none}
-  #game{grid-template-rows:auto 1fr}
-  #inspector{left:8px;right:8px;width:auto;bottom:8px;max-height:54%}
-  #patientCard{left:8px;right:8px;width:auto;bottom:8px;max-height:48%}
-  .modal{padding:18px 16px}
+  #goals.open{ transform: translateY(0); }
+
+  /* Панель установки, инспектор и карточка подняты над ручкой шторки */
+  #placeBar{
+    bottom: calc(var(--dockH) + 8px);
+    z-index: 46;
+  }
+  #inspector{
+    left: 8px; right: 8px; width: auto;
+    bottom: calc(var(--dockH) + 8px);
+    max-height: calc(100% - var(--dockH) - 20px);
+  }
+  #patientCard{
+    left: 8px; right: 8px; width: auto;
+    bottom: calc(var(--dockH) + 8px);
+    max-height: calc(100% - var(--dockH) - 20px);
+  }
+  .modal{ padding: 18px 16px; }
 }
 
 :fullscreen #topBar, :-webkit-full-screen #topBar{border-radius:0}
 :fullscreen #canvasWrap, :-webkit-full-screen #canvasWrap{border-radius:0}
 
-/* ---------- СЕНСОРНЫЕ ЭКРАНЫ ---------- */
+/* ---------- СЕНСОРНЫЕ ЭКРАНЫ (переменные v2.1) ---------- */
 @media (pointer: coarse){
-  .ctl{min-width:36px;min-height:36px;font-size:15px}
-  .shopItem{min-height:44px;padding:7px}
-  .insp-row{font-size:12px;padding:3px 0}
-  .insp-btn{min-height:40px;font-size:12.5px}
-  .placeBtn{min-height:42px;font-size:12.5px}
-  .btn{min-height:44px;font-size:14px}
-  .overlayBtn{min-height:36px;font-size:11px}
+  .ctl{ min-width: var(--ctlSize); min-height: var(--ctlSize); font-size: var(--ctlFont); }
+  .stat-icon{ width: var(--statIcon); height: var(--statIcon); font-size: calc(var(--statFont) + 2px); }
+  .stat-value{ font-size: var(--statFont); }
+  .shopItem{ min-height: 44px; padding: 7px; }
+  .insp-row{ font-size: 12px; padding: 3px 0; }
+  .insp-btn{ min-height: 40px; font-size: 12.5px; }
+  .placeBtn{ min-height: var(--placeBtnH); font-size: var(--placeFont); }
+  .btn{ min-height: 44px; font-size: 14px; }
+  .overlayBtn{ min-height: 36px; font-size: 11px; }
 }
 
 .shopList,#goalsList,#logContent,.modal,#inspector{
