@@ -23,7 +23,8 @@ document.getElementById('queue').textContent = state.patients.filter(p=>p.state=
 const t=clamp((state.time-DAY_START)/(DAY_END-DAY_START),0,1);
 document.getElementById('dayBar').style.width = (t*100)+'%';
 document.getElementById('repBar').style.width = clamp(state.reputation,0,100)+'%';
-document.getElementById('dayIcon').textContent = t<0.18?'🌅':t<0.68?'☀️':t<0.9?'🌇':'🌙';
+const dayIcon=document.getElementById('dayIcon');
+if(dayIcon) dayIcon.textContent = t<0.18?'🌅':t<0.68?'☀️':t<0.9?'🌇':'🌙';
 const lvl=getCurrentLevel();
 document.getElementById('levelChip').textContent = `🏥 Уровень ${lvl.id} · ${lvl.name}`;
 
