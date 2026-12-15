@@ -7,6 +7,13 @@
   --magenta:#ff5fa2; --violet:#a78bfa; --teal:#2dd4bf; --rose:#f43f5e;
   --floor:#f3efe6;
   --shadow:0 18px 40px -18px rgba(0,0,0,.75);
+  --dockH: calc(52px + env(safe-area-inset-bottom, 0px));
+  --ctlSize: 34px;
+  --ctlFont: 14px;
+  --statIcon: 30px;
+  --statFont: 13px;
+  --placeBtnH: 30px;
+  --placeFont: 11px;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -80,13 +87,37 @@ body::after{
 .ctl.active{background:linear-gradient(145deg,var(--mint),var(--teal));color:#04222a;border-color:transparent;font-weight:700}
 .ctl.danger:hover{box-shadow:0 4px 12px -6px var(--coral);border-color:rgba(255,93,93,.5)}
 
+/* ---------- ИНФОРМАЦИОННЫЕ ЧИПЫ ПОВЕРХ ВЕРХНЕЙ ПАНЕЛИ ---------- */
+#questChip, #eventChip{
+  position:fixed;left:50%;transform:translateX(-50%);
+  z-index:55;pointer-events:none;text-align:center;
+  background:rgba(8,30,40,.94);backdrop-filter:blur(10px);
+  box-shadow:0 10px 26px -10px rgba(0,0,0,.85);
+}
+#questChip{
+  top:6px;font-size:clamp(10px,1.4vw,11.5px);line-height:1.35;
+  padding:5px 12px;border-radius:10px;
+  border:1px solid rgba(255,176,32,.55);
+  color:var(--text);max-width:min(460px, 90vw);
+}
+#questChip b{color:var(--amber)}
+#questChip span{display:block;font-size:clamp(9px,1.2vw,10px);color:var(--dim);margin-top:1px}
+
+#eventChip{
+  top:52px;max-width:min(440px, 88vw);
+  border:1px solid rgba(255,93,93,.6);border-radius:10px;
+  padding:5px 12px;font-size:11.5px;line-height:1.35;color:var(--text);
+  animation:questIn .3s ease;
+}
+#eventChip b{color:var(--coral)}
+@keyframes questIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
 /* ---------- CANVAS ---------- */
 #canvasWrap{position:relative;display:grid;place-items:center;padding:6px;overflow:hidden}
 #leftControls{
   position:absolute;left:8px;top:50%;transform:translateY(-50%);
   display:flex;flex-direction:column;gap:6px;z-index:10;
 }
-#goalsBtnLeft{display:none}
+#goalsBtnLeft, #goalsCloseBtn{display:none}
 #canvas{
   display:block;border-radius:10px;cursor:pointer;
   background:var(--floor);box-shadow:0 8px 24px -10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(0,0,0,.08);
@@ -99,7 +130,7 @@ body::after{
   background:linear-gradient(120deg,var(--mint),var(--cyan));
   box-shadow:0 6px 16px -8px var(--mint); pointer-events:none;
 }
-@keyframes questIn{from{opacity:0;transform:translate(-50%,-6px)}to{opacity:1;transform:translate(-50%,0)}}
+
 #tooltip{
   position:absolute;z-index:30;pointer-events:none;font-size:11px;line-height:1.4;
   padding:7px 10px;border-radius:9px;max-width:220px;
@@ -109,25 +140,45 @@ body::after{
 #tooltip .tt-row{color:var(--dim)}
 .hidden{display:none!important}
 
-/* Плавающая панель действий призрака на сенсорных экранах */
+/* ---------- КНОПКИ СТРОИТЕЛЬСТВА (поверх шторки магазина, приоритет тапа) ---------- */
 #placeBar{
-  position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
-  z-index:26;display:flex;gap:6px;width:min(340px, calc(100% - 20px));
-  padding:6px;border-radius:12px;
-  background:var(--surface3);border:1px solid var(--line2);box-shadow:var(--shadow);
-  animation:rise .2s ease;
+  position:fixed;bottom:calc(8px + env(safe-area-inset-bottom, 0px));left:50%;transform:translateX(-50%);
+  z-index:60;display:flex;gap:5px;width:min(310px, calc(100% - 16px));
+  padding:4px 6px;border-radius:11px;
+  background:rgba(6,24,33,.96);border:1px solid var(--mint);
+  box-shadow:0 10px 28px -8px rgba(0,0,0,.9);
+  animation:rise .18s ease;
 }
+.placeBtn{
+  flex:1;padding:5px 4px;border-radius:8px;border:none;cursor:pointer;
+  font-size:var(--placeFont);font-weight:800;transition:.15s;
+  min-height:var(--placeBtnH);
+}
+.placeBtn.go{
+  background:linear-gradient(135deg,var(--mint),var(--teal));color:#04222a;
+  box-shadow:0 4px 12px -6px var(--mint);
+}
+.placeBtn.go:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.placeBtn.rot{background:rgba(76,201,255,.22);color:var(--text);border:1px solid var(--line2)}
+.placeBtn.cancel{background:rgba(255,93,93,.22);color:var(--text);border:1px solid rgba(255,93,93,.45)}
 
+/* ---------- ИНСПЕКТОР И КАРТОЧКА ПАЦИЕНТА ---------- */
 #inspector{
   position:absolute;left:12px;bottom:12px;width:230px;z-index:25;
   max-height:calc(100% - 20px);overflow-y:auto;
   background:var(--surface3);border:1px solid var(--line2);border-radius:12px;
   box-shadow:var(--shadow);padding:10px;animation:rise .22s ease;
 }
+#patientCard{
+  position:absolute;right:16px;bottom:16px;width:252px;z-index:25;
+  max-height:calc(100% - 24px);overflow-y:auto;
+  background:var(--surface3);border:1px solid var(--line2);border-radius:14px;
+  box-shadow:var(--shadow);padding:11px;animation:rise .22s ease;
+}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .insp-head{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:12px;margin-bottom:7px;gap:6px}
 .insp-btns{display:flex;gap:4px}
-.insp-close{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px}
+.insp-close{background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px;padding:2px 6px}
 .insp-close:hover{color:var(--coral)}
 #inspector.collapsed #inspBody{display:none}
 .insp-row{display:flex;justify-content:space-between;gap:7px;font-size:11px;padding:2px 0;color:var(--dim)}
@@ -167,7 +218,6 @@ body::after{
 .shopPrice.no{color:var(--coral)}
 .shopTag{font-size:9px;padding:1px 5px;border-radius:5px;background:rgba(76,201,255,.18);color:var(--cyan);border:1px solid var(--line)}
 
-/* Оверлей на карточке магазина */
 .shopOverlay{
   position:absolute;inset:0;background:rgba(8,30,40,.92);
   border-radius:10px;display:flex;flex-direction:column;gap:4px;padding:6px;
@@ -188,7 +238,6 @@ body::after{
   min-height:32px;display:flex;align-items:center;justify-content:center;
   font-size:10px;color:var(--dim2);text-align:center;padding-top:2px;line-height:1.3;
 }
-
 /* ---------- BOTTOM ---------- */
 #bottomBar{grid-column:1/3;display:grid;grid-template-columns:1fr 1fr;gap:6px;min-height:0}
 #goals,#log{display:flex;flex-direction:column;min-height:0}
@@ -213,6 +262,7 @@ body::after{
 .log-entry.bad{color:var(--coral);border-color:var(--coral)}
 .log-entry.info{color:var(--cyan);border-color:var(--cyan)}
 .log-entry.warn{color:var(--amber);border-color:var(--amber)}
+
 /* ---------- MODAL ---------- */
 #overlay{
   position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;
@@ -261,55 +311,11 @@ body::after{
 #salary{margin-top:1px}
 #salary.danger{color:var(--coral);font-weight:700}
 
-#patientCard{
-  position:absolute;right:16px;bottom:16px;width:252px;z-index:25;
-  max-height:calc(100% - 24px);overflow-y:auto;
-  background:var(--surface3);border:1px solid var(--line2);border-radius:14px;
-  box-shadow:var(--shadow);padding:11px;animation:rise .22s ease;
-}
-
-#eventChip{
-  position:absolute;top:44px;left:50%;transform:translateX(-50%);
-  max-width:min(460px,74%);text-align:center;pointer-events:none;z-index:20;
-  background:var(--surface3); border:1px solid rgba(255,93,93,.55);border-radius:12px;
-  padding:7px 14px;font-size:12px;line-height:1.45;color:var(--text);
-  box-shadow:0 10px 26px -12px rgba(255,93,93,.5);
-  animation:questIn .3s ease;
-}
-#eventChip b{color:var(--coral)}
-
-/* ===== Блокировка портретной ориентации ===== */
-#rotateOverlay{display:none}
-@media (orientation:portrait){
-  #rotateOverlay{
-    display:flex!important;position:fixed;inset:0;z-index:9999;
-    flex-direction:column;align-items:center;justify-content:center;
-    background:rgba(4,20,29,.97);color:var(--text);
-    font-size:18px;text-align:center;padding:30px;gap:16px;
-  }
-  #game{display:none!important}
-}
-@keyframes rotateHint{0%,100%{transform:rotate(0)}50%{transform:rotate(-90deg)}}
-#rotateOverlay .ro-icon{font-size:64px;animation:rotateHint 1.6s ease-in-out infinite}
-
 .ctl.blink{animation:btnBlink 1.1s ease-in-out infinite}
 @keyframes btnBlink{
   0%,100%{box-shadow:0 0 0 0 rgba(52,224,161,.0)}
   50%{box-shadow:0 0 18px 4px rgba(52,224,161,.7);border-color:var(--mint)}
 }
-
-.placeBtn{
-  flex:1;padding:10px 6px;border-radius:10px;border:none;cursor:pointer;
-  font-size:12px;font-weight:800;transition:.18s;
-}
-.placeBtn.go{
-  background:linear-gradient(135deg,var(--mint),var(--teal));color:#04222a;
-  box-shadow:0 8px 20px -10px var(--mint);
-}
-.placeBtn.go:hover{transform:translateY(-2px)}
-.placeBtn.go:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
-.placeBtn.rot{background:rgba(76,201,255,.22);color:var(--text);border:1px solid var(--line2)}
-.placeBtn.cancel{background:rgba(255,93,93,.18);color:var(--text);border:1px solid rgba(255,93,93,.4)}
 
 #shopHandle{
   display:none;align-items:center;justify-content:center;gap:8px;
@@ -332,26 +338,7 @@ body::after{
 }
 @keyframes pausePulse{50%{opacity:.6}}
 
-#questChip{
-  font-size:clamp(10px,1.4vw,11.5px);line-height:1.35;
-  padding:5px 10px;border-radius:10px;
-  background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.5);
-  color:var(--text);max-width:420px;
-}
-#questChip b{color:var(--amber)}
-#questChip span{display:block;font-size:clamp(9px,1.2vw,10px);color:var(--dim);margin-top:1px}
-
-/* ---------- АДАПТИВ v2.1: МОБИЛЬНЫЕ ШТОРКИ И ТАЧ-ПЕРЕМЕННЫЕ ---------- */
-:root{
-  --dockH: calc(56px + env(safe-area-inset-bottom, 0px));
-  --ctlSize: 34px;
-  --ctlFont: 14px;
-  --statIcon: 30px;
-  --statFont: 13px;
-  --placeBtnH: 36px;
-  --placeFont: 11.5px;
-}
-
+/* ---------- АДАПТИВ: МОБИЛЬНЫЕ ЭКРАНЫ (<= 900px, ПОРТРЕТ И ЛАНДШАФТ) ---------- */
 @media (max-width:900px){
   #game{
     grid-template-columns: 1fr;
@@ -362,19 +349,17 @@ body::after{
   #topBar{
     grid-column: 1 / 2;
     padding: 4px 8px;
-    gap: 6px;
+    gap: 5px;
   }
-  .stat{ min-width: 58px; }
-  .microbar{ width: 38px; }
+  .stat{ min-width: 54px; }
+  .microbar{ width: 36px; }
   #speedLabel{ display: none; }
-  #questChip{ max-width: 280px; padding: 4px 8px; }
 
-  /* Поле занимает весь экран, нижний отступ равен высоте ручки шторки */
   #canvasWrap{
     grid-column: 1 / 2;
     padding-bottom: calc(var(--dockH) + 4px);
   }
-  #goalsBtnLeft{ display: block; }
+  #goalsBtnLeft, #goalsCloseBtn{ display: block; }
 
   /* Магазин — нижняя выезжающая шторка */
   #shop{
@@ -395,33 +380,24 @@ body::after{
     margin-bottom: 6px;
   }
 
-  /* Нижняя панель: лог скрыт, цели — выезжающая шторка */
+  /* Окно целей — ПОВЕРХ шторки магазина (z-index: 52 > 45) */
   #bottomBar{ display: contents; }
   #log{ display: none; }
   #goals{
     position: fixed;
     left: 0; right: 0; bottom: 0;
-    z-index: 44;
-    max-height: 54dvh;
-    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 52;
+    max-height: 66dvh;
+    padding: 12px 14px calc(var(--dockH) + 14px);
     border-radius: 16px 16px 0 0;
-    transform: translateY(100%);
+    background: rgba(8,30,40,.97);
+    transform: translateY(calc(100% + 20px));
     transition: transform .3s cubic-bezier(.2,.8,.3,1);
-    box-shadow: 0 -14px 36px -12px rgba(0,0,0,.85);
+    box-shadow: 0 -16px 40px -10px rgba(0,0,0,.9);
   }
   #goals.open{ transform: translateY(0); }
 
-  /* Панель установки, инспектор и карточка подняты над ручкой шторки */
-  #placeBar{
-    bottom: calc(var(--dockH) + 8px);
-    z-index: 46;
-  }
-  #inspector{
-    left: 8px; right: 8px; width: auto;
-    bottom: calc(var(--dockH) + 8px);
-    max-height: calc(100% - var(--dockH) - 20px);
-  }
-  #patientCard{
+  #inspector, #patientCard{
     left: 8px; right: 8px; width: auto;
     bottom: calc(var(--dockH) + 8px);
     max-height: calc(100% - var(--dockH) - 20px);
@@ -429,10 +405,18 @@ body::after{
   .modal{ padding: 18px 16px; }
 }
 
+/* Дополнительная компактность для узкого портрета */
+@media (max-width:600px) and (orientation:portrait){
+  #topBar{ justify-content: space-between; }
+  .controls{ width: 100%; justify-content: center; margin-left: 0; }
+  #questChip{ top: 82px; max-width: 94vw; }
+  #eventChip{ top: 132px; max-width: 92vw; }
+}
+
 :fullscreen #topBar, :-webkit-full-screen #topBar{border-radius:0}
 :fullscreen #canvasWrap, :-webkit-full-screen #canvasWrap{border-radius:0}
 
-/* ---------- СЕНСОРНЫЕ ЭКРАНЫ (переменные v2.1) ---------- */
+/* ---------- СЕНСОРНЫЕ ЭКРАНЫ ---------- */
 @media (pointer: coarse){
   .ctl{ min-width: var(--ctlSize); min-height: var(--ctlSize); font-size: var(--ctlFont); }
   .stat-icon{ width: var(--statIcon); height: var(--statIcon); font-size: calc(var(--statFont) + 2px); }
@@ -440,7 +424,6 @@ body::after{
   .shopItem{ min-height: 44px; padding: 7px; }
   .insp-row{ font-size: 12px; padding: 3px 0; }
   .insp-btn{ min-height: 40px; font-size: 12.5px; }
-  .placeBtn{ min-height: var(--placeBtnH); font-size: var(--placeFont); }
   .btn{ min-height: 44px; font-size: 14px; }
   .overlayBtn{ min-height: 36px; font-size: 11px; }
 }
