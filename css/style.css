@@ -536,3 +536,23 @@ body::after{
   /* инспектор и карточка пациента — над ручкой, не под ней */
   #inspector, #patientCard{ bottom: calc(var(--dockH) + 8px); }
 }
+/* ===== v2.1 шаг 4: панель действий призрака над полем ===== */
+#placeBar{
+  position:absolute; left:50%; bottom:10px; transform:translateX(-50%);
+  z-index:46; width:min(430px, calc(100% - 16px));
+  display:flex; flex-direction:column; gap:5px;
+  background:var(--surface3); border:1px solid var(--line2);
+  border-radius:14px; padding:8px; box-shadow:var(--shadow);
+  animation:rise .2s ease;
+}
+.placeHint{font-size:10px;color:var(--dim);text-align:center;line-height:1.35}
+#placeBar .placeBtn.go{flex:1.5}
+#placeBar .placeBtn.cancel{flex:0 0 52px}
+@media (max-width:900px){
+  /* выше ручки магазина: canvasWrap создаёт свой stacking-контекст из-за blur */
+  #placeBar{ bottom: calc(var(--dockH) + 4px); }
+}
+@media (max-height:520px) and (orientation:landscape){
+  #placeBar{padding:6px}
+  #placeBar .placeHint{display:none}
+}
