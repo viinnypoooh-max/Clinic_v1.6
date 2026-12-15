@@ -64,6 +64,7 @@ function toTile(e){
 
 // ============ МЫШЬ (десктоп) ============
 canvas.addEventListener('mousemove', e=>{
+  if(performance.now()-lastTouchTs<800) return;
   if(touchRecent()) return;
   const t=toTile(e);
   if(!inB(t.gx,t.gy)){ mouseTile=null; hideTooltip(); return; }
@@ -92,6 +93,7 @@ canvas.addEventListener('dblclick', ()=>{ cam.zoom=1; cam.x=LOGICAL_W/2; cam.y=L
 // Панорама перетаскиванием (десктоп)
 let isPanning=false, panStart={x:0,y:0}, camStart={x:0,y:0}, hasPanned=false;
 canvas.addEventListener('mousedown', e=>{
+  if(performance.now()-lastTouchTs<800) return;  
   if(touchRecent()) return;
   if(e.button===1 || (e.button===0 && !state.selectedTool)){
     isPanning=true; hasPanned=false;
@@ -102,6 +104,7 @@ canvas.addEventListener('mousedown', e=>{
   }
 });
 window.addEventListener('mousemove', e=>{
+  if(performance.now()-lastTouchTs<800) return;
   if(!isPanning || touchRecent()) return;
   const dx=e.clientX-panStart.x, dy=e.clientY-panStart.y;
   if(Math.abs(dx)>3 || Math.abs(dy)>3) hasPanned=true;
@@ -111,44 +114,48 @@ window.addEventListener('mousemove', e=>{
 });
 window.addEventListener('mouseup', ()=>{ if(isPanning){ isPanning=false; canvas.style.cursor=''; } });
 
-// ============ ТАЧ (мобильный) ============
-let touchStartDist=0, touchStartZoom=1, touchStartCam={x:0,y:0};
+// v2.0: тач-панорама (мобильный)
+let touchStartDist=0, touchStartZoom=1, touchStartCenter={x:0,y:0}, touchStartCam={x:0,y:0};
 let isPinching=false, isTouchPanning=false, touchPanStart={x:0,y:0}, touchCamStart={x:0,y:0}, hasTouchPanned=false;
-let placingTouch=false, lastPinchEnd=0;
+// v2.1: тап живёт в touchend — после preventDefault в touchstart click не приходит
+let lastTouchTs=0, touchTapStart={x:0,y:0,t:0}, touchTapValid=false, pinchEndedAt=0;
 
 function setGhostFromTouch(t){
   const p=toTile(t);
-  if(inB(p.gx,p.gy)){ mouseTile={x:p.gx,y:p.gy}; updatePlaceBar(); }
+  if(inB(p.gx,p.gy)) mouseTile={x:p.gx,y:p.gy};
 }
+
 canvas.addEventListener('touchstart', e=>{
   lastTouchTs=performance.now();
   hideTooltip();
   if(e.touches.length===2){
     e.preventDefault();
-    isPinching=true; isTouchPanning=false; placingTouch=false;
+    isPinching=true; isTouchPanning=false; touchTapValid=false;
     const t1=e.touches[0], t2=e.touches[1];
     touchStartDist=Math.hypot(t2.clientX-t1.clientX, t2.clientY-t1.clientY);
     touchStartZoom=cam.zoom;
     const rect=canvas.getBoundingClientRect();
-    const cx=((t1.clientX+t2.clientX)/2-rect.left)/view.scale;
-    const cy=((t1.clientY+t2.clientY)/2-rect.top)/view.scale;
+    touchStartCenter={
+      x:((t1.clientX+t2.clientX)/2-rect.left)/view.scale,
+      y:((t1.clientY+t2.clientY)/2-rect.top)/view.scale
+    };
     // мировая точка под центром щипка — якорь зума
     touchStartCam={
-      x:(cx-LOGICAL_W/2)/cam.zoom + cam.x,
-      y:(cy-LOGICAL_H/2)/cam.zoom + cam.y
+      x:(touchStartCenter.x-LOGICAL_W/2)/cam.zoom + cam.x,
+      y:(touchStartCenter.y-LOGICAL_H/2)/cam.zoom + cam.y
     };
   }else if(e.touches.length===1){
+    e.preventDefault();
     const t=e.touches[0];
+    touchTapStart={x:t.clientX, y:t.clientY, t:performance.now()};
+    touchTapValid=true; hasTouchPanned=false;
     if(state.selectedTool){
-      // режим строительства: палец двигает призрак, не камеру
-      e.preventDefault();
-      placingTouch=true; hasTouchPanned=false;
+      isTouchPanning=false;
       setGhostFromTouch(t);
     }else{
-      e.preventDefault();
-      isTouchPanning=true; hasTouchPanned=false;
-      touchPanStart={x:t.clientX,y:t.clientY};
-      touchCamStart={x:cam.x,y:cam.y};
+      isTouchPanning=true;
+      touchPanStart={x:t.clientX, y:t.clientY};
+      touchCamStart={x:cam.x, y:cam.y};
     }
   }
 }, {passive:false});
@@ -162,21 +169,22 @@ canvas.addEventListener('touchmove', e=>{
     const rect=canvas.getBoundingClientRect();
     const cx=((t1.clientX+t2.clientX)/2-rect.left)/view.scale;
     const cy=((t1.clientY+t2.clientY)/2-rect.top)/view.scale;
-    const nz=clamp(touchStartZoom*(dist/touchStartDist),1,3);
+    const nz=clamp(touchStartZoom*(dist/touchStartDist), 1, 3);
     cam.zoom=nz;
-    // якорная мировая точка остаётся под текущим центром щипка
+    // якорная точка остаётся под текущим центром щипка
     cam.x=touchStartCam.x-(cx-LOGICAL_W/2)/nz;
     cam.y=touchStartCam.y-(cy-LOGICAL_H/2)/nz;
     clampCam();
+    touchTapValid=false;
   }else if(e.touches.length===1){
-    if(placingTouch && state.selectedTool){
+    const t=e.touches[0];
+    const dx=t.clientX-touchPanStart.x, dy=t.clientY-touchPanStart.y;
+    if(Math.abs(dx)>6 || Math.abs(dy)>6){ hasTouchPanned=true; touchTapValid=false; }
+    if(state.selectedTool){
       e.preventDefault();
-      setGhostFromTouch(e.touches[0]);
+      setGhostFromTouch(t);
     }else if(isTouchPanning){
       e.preventDefault();
-      const dx=e.touches[0].clientX-touchPanStart.x;
-      const dy=e.touches[0].clientY-touchPanStart.y;
-      if(Math.abs(dx)>6 || Math.abs(dy)>6) hasTouchPanned=true;
       cam.x=touchCamStart.x-(dx/view.scale)/cam.zoom;
       cam.y=touchCamStart.y-(dy/view.scale)/cam.zoom;
       clampCam();
@@ -186,37 +194,48 @@ canvas.addEventListener('touchmove', e=>{
 
 canvas.addEventListener('touchend', e=>{
   lastTouchTs=performance.now();
-  if(e.touches.length<2){ if(isPinching) lastPinchEnd=performance.now(); isPinching=false; }
-  if(e.touches.length===0){ isTouchPanning=false; placingTouch=false; }
-});
+  if(isPinching && e.touches.length<2){ isPinching=false; pinchEndedAt=performance.now(); }
+  if(e.touches.length===0){
+    isTouchPanning=false;
+    const t=e.changedTouches[0];
+    const held=performance.now()-touchTapStart.t;
+    const moved=Math.hypot(t.clientX-touchTapStart.x, t.clientY-touchTapStart.y);
+    if(touchTapValid && !hasTouchPanned && held<600 && moved<12 &&
+       performance.now()-pinchEndedAt>400){
+      e.preventDefault(); // гасим синтетический click, тап уже обработан
+      handleFieldTap(t.clientX, t.clientY);
+    }
+    touchTapValid=false;
+  }
+}, {passive:false});
+
 canvas.addEventListener('touchcancel', ()=>{
-  isPinching=false; isTouchPanning=false; placingTouch=false;
+  isPinching=false; isTouchPanning=false; touchTapValid=false;
 });
 
-// ============ КЛИК / ТАП ============
-canvas.addEventListener('click', e=>{
-  if(performance.now()-lastPinchEnd<400) return;
-  if(hasPanned){ hasPanned=false; return; }
-  if(hasTouchPanned){ hasTouchPanned=false; return; }
+// v2.1: общая логика тапа и клика по полю
+function handleFieldTap(clientX, clientY){
   Sfx.unlock();
   if(!state.started || state.dayEnded || state.gameOver) return;
-  const t=toTile(e);
+  const t=toTile({clientX, clientY});
   if(!inB(t.gx,t.gy)) return;
   if(state.selectedTool && state.selectedTool.kind==='room'){
-    mouseTile={x:t.gx,y:t.gy};
-    if(canHover){ confirmPlace(); }
-    else { shopSig=''; updateShopUI(); updatePlaceBar(); }
+    mouseTile={x:t.gx, y:t.gy};
+    if(canHover) confirmPlace();
+    else { shopSig=''; updateShopUI(); }
     return;
   }
-  const pid=pickPatient(t.px,t.py);
-  if(pid){ openPatientCard(pid); return; }
   const id=state.grid[t.gy][t.gx];
-  if(id) openInspector(id);
-  else { closeInspector(); closePatientCard(); }
-});
-canvas.addEventListener('contextmenu', e=>{
-  e.preventDefault();
-  if(state.selectedTool) rotateTool();
+  if(id){ openInspector(id); return; }
+  const pid=pickPatient(t.px, t.py);
+  if(pid){ openPatientCard(pid); return; }
+  closeInspector(); closePatientCard();
+}
+
+canvas.addEventListener('click', e=>{
+  if(performance.now()-lastTouchTs<800) return;
+  if(hasPanned){ hasPanned=false; return; }
+  handleFieldTap(e.clientX, e.clientY);
 });
 
 // ============ КНОПКИ КАМЕРЫ ============
