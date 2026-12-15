@@ -1,6 +1,5 @@
 // ============ ЦИКЛ ============
 let lastTime=0, spawnAcc=0, uiAcc=0, goalAcc=0, inspAcc=0;
-
 function setSpeed(s){
   if(state.dayEnded || state.gameOver) return;
   state.speed=s;
@@ -12,17 +11,16 @@ function setSpeed(s){
   }
   const lbl=document.getElementById('speedLabel');
   if(lbl){
-    lbl.textContent = s===0?'⏸ Пауза · Space':'▶ x'+s;
+    const compact=window.matchMedia('(max-width:900px)').matches;
+    lbl.textContent = s===0 ? (compact?'⏸ Пауза':'⏸ Пауза · Space') : (compact?'▶ ×'+s:'▶ x'+s);
     lbl.classList.toggle('paused', s===0);
   }
   Sfx.play('click');
 }
-
 function updateTime(dt){
   state.time += dt*DAY_SPEED;
   if(state.time>=DAY_END) endDay();
 }
-
 function endDay(){
   state.dayEnded=true; state.speed=0;
   let salary=0;
@@ -38,7 +36,6 @@ function endDay(){
     else showDayEndModal(salary);
   },420);
 }
-
 function nextDay(){
   state.day++;
   state.time=DAY_START;
@@ -55,7 +52,6 @@ function nextDay(){
   setSpeed(1);
   updateUI(true);
 }
-
 function checkLevelComplete(){
   if(state.levelCompleted || state.dayEnded || state.gameOver) return;
   if(areAllGoalsDone()){
@@ -68,7 +64,6 @@ function checkLevelComplete(){
     setTimeout(showLevelCompleteModal, 500);
   }
 }
-
 function restartLevel(){
   applyLevel(currentLevelIndex);
   saveGame(); updateUI(true); showLevelIntro();
@@ -78,14 +73,12 @@ function newGame(){
   applyLevel(0);
   updateUI(true); showLevelIntro();
 }
-
 function gameLoop(ts){
   if(!lastTime) lastTime=ts;
   const raw=Math.min(0.05,(ts-lastTime)/1000);
   lastTime=ts;
   const dt=raw*state.speed;
   const time=ts/1000;
-
   if(state.started && !state.dayEnded && !state.gameOver && state.speed>0){
     updateTime(dt);
     updateEvents();
@@ -93,7 +86,6 @@ function gameLoop(ts){
     updateStaffAnim(dt);
     state.bumpAcc = Math.max(0, state.bumpAcc - dt*0.5);
     checkBumpHint();
-
     const lvl=getCurrentLevel();
     if(state.time>=DAY_START && state.time<DAY_END-0.6){
       spawnAcc+=dt;
@@ -111,33 +103,28 @@ function gameLoop(ts){
       state.gameOver=true; state.speed=0; Sfx.play('lose'); showLossModal();
     }
   }
-
   updateEffects(raw);
-
   uiAcc+=raw;
   if(uiAcc>0.12){ uiAcc=0; updateStats(); updateHint(); updateEventChip(); }
   goalAcc+=raw;
-  if(goalAcc>0.3){ goalAcc=0; updateGoalsUI(); updateShopUI(); updateTutorial(); }
+  if(goalAcc>0.3){ goalAcc=0; updateGoalsUI(); updateShopUI(); updateTutorial(); updatePlaceBar(); }
   inspAcc+=raw;
   if(inspAcc>0.35){ inspAcc=0; updateInspector(); updatePatientCard(); }
-
   render(time);
   requestAnimationFrame(gameLoop);
 }
-// ============ СОБЫТИЯ (v1.5) ============
+// ============ СОБЫТИЯ ============
 const EVENT_DEFS = {
   rush:  { name:'Наплыв пациентов',     icon:'🌊', lead:1.5 },
   vip:   { name:'VIP-пациент',          icon:'👑', lead:1.2 },
   break: { name:'Поломка оборудования', icon:'⚠️', lead:1.0 },
   donor: { name:'День донора',          icon:'🎁', lead:1.0 }
 };
-
 function planDayEvent(){
   state.dayEvent = null;
   if(state.eventsLeft<=0 || state.day<3) return;
   state.dayEvent = { type:pick(['rush','vip','break','donor']), at:rand(10,17), announced:false, fired:false };
 }
-
 function updateEvents(){
   const ev=state.dayEvent;
   if(!ev || ev.fired) return;
@@ -150,7 +137,6 @@ function updateEvents(){
   }
   if(ev.announced && state.time >= ev.at) fireDayEvent();
 }
-
 function fireDayEvent(){
   const ev=state.dayEvent;
   if(!ev) return;
@@ -186,7 +172,7 @@ function fireDayEvent(){
   }
   saveGame();
 }
-// v1.6: подсказка о тесноте — не чаще раза в день
+// Подсказка о тесноте — не чаще раза в день
 function checkBumpHint(){
   if(state.bumpAcc > 8 && state.bumpWarnDay !== state.day){
     state.bumpWarnDay = state.day;
