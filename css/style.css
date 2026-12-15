@@ -256,15 +256,9 @@ body::after{
   #game{grid-template-columns:1fr 250px}
   .stat{min-width:88px} .stat-value{font-size:16px} .stat-icon{width:34px;height:34px;font-size:17px}
 }
-@media (max-width:940px){
-  #game{grid-template-columns:1fr;grid-template-rows:auto minmax(200px,1fr) auto auto}
-  #topBar{grid-column:1} #bottomBar{grid-column:1;grid-template-columns:1fr 1fr;height:150px}
-  #shop{max-height:196px}
-  .shopList{flex-direction:row;overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
-  .shopItem{min-width:196px;flex-shrink:0}
-  .shopItem:hover{transform:translateY(-3px)}
-}
-@media (max-width:620px){
+
+/* Только для очень узких экранов в портрете */
+@media (max-width:620px) and (orientation: portrait){
   #game{padding:6px;gap:6px;grid-template-rows:auto minmax(190px,1fr) auto auto}
   #topBar{gap:9px;padding:8px 10px}
   .stat{min-width:74px;gap:6px} .stat-label{font-size:9.5px} .stat-value{font-size:14px}
@@ -361,7 +355,8 @@ body::after{
 }
 #shopHandle .sh-arrow{transition:transform .3s;font-size:11px}
 #shop.open #shopHandle .sh-arrow{transform:rotate(180deg)}
-@media (max-width:900px){
+/* Магазин-шторка только в портретной ориентации */
+@media (orientation: portrait){
   #shop{
     position:fixed;left:0;right:0;bottom:0;z-index:45;
     max-height:58dvh;border-radius:18px 18px 0 0;
@@ -373,11 +368,43 @@ body::after{
   #shopHandle{display:flex}
   #shop .tabs{display:none}
   #shop.open .tabs{display:flex}
+  
+  #bottomBar{grid-template-columns:1fr;height:0;gap:0}
+  #log{display:none}
+  #goals{
+    position:fixed;left:0;right:0;bottom:0;z-index:44;
+    max-height:42dvh;transform:translateY(100%);
+    transition:transform .3s cubic-bezier(.2,.8,.3,1);
+    border-radius:18px 18px 0 0;
+    box-shadow:0 -16px 40px -16px rgba(0,0,0,.8);
+  }
+  #goals.open{transform:translateY(0)}
+  #goalsBtn{display:block}
+  #speedLabel{display:none}
 }
-@media (min-width:901px){
-  #shop.collapsed .shopList,#shop.collapsed .tabs{display:none}
-  #shop.collapsed{max-width:56px;min-width:56px;padding:8px 4px}
-  #shop.collapsed #shopHandle{display:flex;writing-mode:vertical-rl;padding:12px 4px}
+/* Магазин справа в ландшафте и на десктопе */
+@media (orientation: landscape){
+  #shop{
+    position:static;
+    transform:none;
+    max-height:none;
+    border-radius:12px;
+    box-shadow:none;
+  }
+  #shopHandle{display:none}
+  #shop .tabs{display:flex}
+  
+  #bottomBar{grid-template-columns:1fr 1fr;height:140px}
+  #log{display:flex}
+  #goals{
+    position:static;
+    transform:none;
+    max-height:none;
+    border-radius:12px;
+    box-shadow:none;
+  }
+  #goalsBtn{display:none}
+  #speedLabel{display:inline-block}
 }
 
 /* ===== v1.8: цели-кнопка ===== */
