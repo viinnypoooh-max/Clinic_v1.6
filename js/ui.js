@@ -2,9 +2,32 @@
 let currentTab='rooms', shopSig='', inspectorRoomId=null;
 let questShownStep=-1, questCelebrate=false;
 let shopOpen=false, goalsOpen=false;
-
 const isMobileUI = ()=> window.matchMedia('(max-width: 900px)').matches;
 const isCoarseUI = ()=> window.matchMedia('(pointer: coarse)').matches;
+
+function closeDrawers(){
+  shopOpen=false; goalsOpen=false;
+  const s=document.getElementById('shop'); if(s) s.classList.remove('open');
+  const g=document.getElementById('goals'); if(g) g.classList.remove('open');
+}
+// v2.1: плавающая панель действий призрака
+function updatePlaceBar(){
+  const bar=document.getElementById('placeBar');
+  if(!bar) return;
+  const show = !!state.selectedTool && state.selectedTool.kind==='room'
+    && isCoarseUI() && state.started && !state.dayEnded && !state.gameOver
+    && !shopOpen && !goalsOpen;
+  bar.classList.toggle('hidden', !show);
+  if(!show) return;
+  const btn=document.getElementById('placeGoBtn');
+  let ok=false;
+  if(mouseTile){
+    ok=placementValid(state.selectedTool.type, state.selectedTool.ori||0, mouseTile.x, mouseTile.y).ok;
+  }
+  if(btn) btn.disabled=!ok;
+}
+
+
 
 function pulseMoney(){
   const el=document.getElementById('money');
@@ -126,6 +149,7 @@ function hintText(){
   return coarse?'Тап по кабинету — управление · ⟲ — поворот при стройке':'Клик по кабинету — управление · R — поворот при стройке';
 }
 function updateHint(){
+  updatePlaceBar();
   if(state.selectedTool) return;
   const foot=document.getElementById('shopFoot');
   const t=hintText();
@@ -192,7 +216,7 @@ function selectRoom(type){
   if(state.money<def.price){ addLog('Недостаточно средств!','bad'); Sfx.play('error'); return; }
   if(state.selectedTool && state.selectedTool.type===type) state.selectedTool=null;
   else state.selectedTool={kind:'room',type,ori:0};
-  // на мобильном сразу закрываем шторку — поле и панель действий на виду
+  // на мобильном сразу сворачиваем шторку — поле и панель действий на виду
   if(isMobileUI() && shopOpen && state.selectedTool){
     shopOpen=false;
     document.getElementById('shop').classList.remove('open');
@@ -272,6 +296,7 @@ function addLog(text,type){
 function openInspector(id){
   inspectorRoomId=id;
   closePatientCard();
+  if(isMobileUI()) closeDrawers();
   if(isMobileUI()) closeDrawers();
   document.getElementById('inspector').classList.remove('hidden');
   updateInspector(); Sfx.play('click');
@@ -363,6 +388,7 @@ function pickPatient(px,py){
 function openPatientCard(id){
   patientCardId=id;
   closeInspector();
+  if(isMobileUI()) closeDrawers();
   if(isMobileUI()) closeDrawers();
   document.getElementById('patientCard').classList.remove('hidden');
   updatePatientCard(); Sfx.play('click');
