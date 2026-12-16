@@ -59,8 +59,8 @@ function updateEffects(dt){
   if(flashT>0) flashT-=dt;
 }
 // ============ ПАЛИТРА ОБЪЁМА ============
-const WALL = { H:13, T:5, front:'#2e5060', top:'#41697c', edge:'#5f93a6', dark:'#162b35' };
-const WOOD = { top:'#e2bf95', front:'#b3855a', dark:'#8a6238' };
+const WALL = { H:13, T:5, front:'#2b323a', top:'#46505b', edge:'#687584', dark:'#13181d' };
+const WOOD = { top:'#cfa97e', front:'#9e764e', dark:'#735232' };
 let _ao = null;
 function aoStrip(a,b,y){
   if(!_ao){
@@ -299,28 +299,32 @@ function dayPhase(){
 function drawLighting(){
   const {warm,dusk}=dayPhase();
   ctx.save();
-  const moteCol = warm>0.05 ? '255,220,170' : '255,255,255';
-  const moteA = 0.06 + warm*0.35;
+  const moteCol = warm>0.05 ? '255,220,170' : '255,245,230';
+  const moteA = 0.05 + warm*0.30;
   for(const m of motes){
     ctx.fillStyle=`rgba(${moteCol},${moteA*(0.6+0.4*Math.sin(m.ph*2))})`;
     ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,Math.PI*2); ctx.fill();
   }
   ctx.restore();
+
+  // Мягкое тёплое освещение сверху (эффект диорамы)
+  const lamp=ctx.createRadialGradient(LOGICAL_W*0.48,LOGICAL_H*0.45,40, LOGICAL_W*0.5,LOGICAL_H*0.5,LOGICAL_W*0.65);
+  lamp.addColorStop(0,'rgba(255,235,205,0.10)');
+  lamp.addColorStop(1,'rgba(15,22,28,0.24)');
+  ctx.fillStyle=lamp; ctx.fillRect(0,0,LOGICAL_W,LOGICAL_H);
+
   if(warm>0.003){
     const g=ctx.createLinearGradient(0,0,0,LOGICAL_H);
-    g.addColorStop(0,`rgba(255,170,80,${warm})`);
-    g.addColorStop(1,`rgba(255,120,60,${warm*0.45})`);
+    g.addColorStop(0,`rgba(255,165,75,${warm})`);
+    g.addColorStop(1,`rgba(255,115,55,${warm*0.45})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,LOGICAL_W,LOGICAL_H);
   }
   if(dusk>0.003){
-    ctx.fillStyle=`rgba(30,50,110,${dusk})`;
+    ctx.fillStyle=`rgba(18,30,58,${dusk*1.15})`;
     ctx.fillRect(0,0,LOGICAL_W,LOGICAL_H);
   }
-  const v=ctx.createRadialGradient(LOGICAL_W/2,LOGICAL_H/2,LOGICAL_H*0.45,LOGICAL_W/2,LOGICAL_H/2,LOGICAL_H*0.98);
-  v.addColorStop(0,'rgba(0,0,0,0)');
-  v.addColorStop(1,'rgba(10,25,35,0.16)');
-  ctx.fillStyle=v; ctx.fillRect(0,0,LOGICAL_W,LOGICAL_H);
 }
+
 function drawFloor(){
   ctx.fillStyle=PAL.floor;
   ctx.fillRect(0,0,LOGICAL_W,LOGICAL_H);
@@ -338,7 +342,7 @@ function drawFloor(){
   for(let y=1;y<GRID_H;y++){ ctx.moveTo(0,y*TILE); ctx.lineTo(LOGICAL_W,y*TILE); }
   ctx.stroke();
   const c=tileCenter(ENTRANCE.x,ENTRANCE.y);
-  ctx.fillStyle='rgba(52,224,161,.16)';
+  ctx.strokeStyle='rgba(15,20,26,.22)'; ctx.lineWidth=8;
   ctx.fillRect(0,c.y-TILE/2,TILE*2,TILE);
   for(let i=0;i<4;i++){
     ctx.fillStyle=i%2?'rgba(52,224,161,.22)':'rgba(45,212,191,.14)';
@@ -348,7 +352,7 @@ function drawFloor(){
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText('ВХОД',TILE*1.1,c.y+TILE*0.36);
   ctx.strokeStyle=PAL.wall; ctx.lineWidth=4;
-  ctx.strokeRect(2,2,LOGICAL_W-4,LOGICAL_H-4);
+  ctx.strokeRect(4,4,LOGICAL_W-8,LOGICAL_H-8);
 }
 function entranceDrawables(list){
   const c=tileCenter(ENTRANCE.x,ENTRANCE.y);

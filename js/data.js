@@ -16,10 +16,10 @@ const ORIENT = [
 ];
 // ============ ПАЛИТРА ============
 const PAL = {
-floor:'#f3efe6', floorAlt:'#ebe6da', grout:'#ddd6c6',
-wall:'#2b4a58', wallTop:'#3d6474', door:'#8b5a3c',
-ink:'#1f3540', mint:'#34e0a1', cyan:'#4cc9ff', amber:'#ffb020',
-coral:'#ff5d5d', magenta:'#ff5fa2', violet:'#a78bfa', teal:'#2dd4bf'
+  floor:'#b8ad9e', floorAlt:'#afa495', grout:'#9c9182',
+  wall:'#262d34', wallTop:'#434d57', door:'#7a563b',
+  ink:'#182026', mint:'#34d399', cyan:'#38bdf8', amber:'#f59e0b',
+  coral:'#ef4444', magenta:'#ec4899', violet:'#8b5cf6', teal:'#14b8a6'
 };
 // ============ КОМНАТЫ ============
 const ROOM_TYPES = {
