@@ -2,6 +2,12 @@
 let currentTab='rooms', shopSig='', inspectorRoomId=null;
 let questShownStep=-1, questCelebrate=false;
 let shopOpen=false, goalsOpen=false;
+const SURVEY_URL = 'https://docs.google.com/forms/d/e/1FAIpQLScx0wW2djmUdJ_yVIAuTWg7z3bQCYkL8o0-cnXBNUNByyGX1w/viewform?usp=publish-editor';
+function openSurvey(){
+  Sfx.play('click');
+  window.open(SURVEY_URL, '_blank', 'noopener');
+}
+
 
 // v2.1: мобильные хелперы
 const isMobileUI = ()=> window.matchMedia('(max-width: 940px)').matches;
@@ -540,10 +546,12 @@ function showLevelCompleteModal(){
     <p style="font-size:12px">Ушло раздражёнными за уровень: <b style="color:${state.angryTotal?'var(--coral)':'var(--mint)'}">${state.angryTotal}</b></p>
     ${last?'':`<p>Бонус за уровень: <b style="color:var(--mint)">+${bonus}₽</b> и 30% капитала перейдут дальше.</p>`}
     ${last
-      ? `<button class="btn" onclick="newGame()">Играть снова</button>
+      ? `<button class="btn" onclick="openSurvey()">📝 Пройти опрос тестера (1 мин)</button>
+         <button class="btn secondary" onclick="newGame()">Играть снова</button>
          <button class="btn secondary" onclick="stayAndPlay()">Остаться в клинике</button>`
       : `<button class="btn" onclick="goNextLevel()">Следующий уровень →</button>
-         <button class="btn secondary" onclick="stayAndPlay()">Остаться здесь</button>`}
+         <button class="btn secondary" onclick="stayAndPlay()">Остаться здесь</button>
+         <button class="btn secondary" onclick="openSurvey()">📝 Оставить отзыв</button>`}
   `;
 }
 function goNextLevel(){ overlayEl().classList.add('hidden'); startNextLevel(); Sfx.play('click'); }
@@ -561,6 +569,7 @@ function showLossModal(){
       <div class="ms"><div class="ms-v">${state.day}</div><div class="ms-l">Дней работы</div></div>
     </div>
     <button class="btn" onclick="restartLevel()">Переиграть уровень</button>
+    <button class="btn secondary" onclick="openSurvey()">📝 Сообщить, что пошло не так</button>
     <button class="btn secondary" onclick="newGame()">Начать с 1 уровня</button>
   `;
   Sfx.play('lose');
