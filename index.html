@@ -26,6 +26,7 @@
         <button class="ctl" id="sp2" onclick="setSpeed(2)">⏩</button>
         <button class="ctl" id="sp3" onclick="setSpeed(3)">⏭</button>
       </div>
+      <button class="ctl" id="goalsBtn" onclick="toggleGoals()" title="Цели">🎯</button>
       <button class="ctl" id="fsBtn" onclick="toggleFullscreen()" title="На весь экран">⛶</button>
       <button class="ctl" id="soundBtn" onclick="toggleSound()">🔊</button>
       <button class="ctl danger" onclick="showRestartModal()" title="Заново">⟳</button>
@@ -35,7 +36,7 @@
   <!-- ПОЛЕ -->
   <div id="canvasWrap" class="panel">
     <div id="leftControls">
-      <button class="ctl" id="goalsBtnLeft" onclick="toggleGoals()" title="Цели">🎯</button>
+      
     </div>
     <canvas id="canvas" width="880" height="572"></canvas>
     <div id="levelChip">🏥 Уровень 1 · Первая помощь</div>
